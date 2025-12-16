@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import SectionHeader from '../../components/SectionHeader';
-import Input from '../../components/Input';
+import FormInput from '../../components/FormInput';
+import Textarea from '../../components/Textarea';
 import Button from '../../components/Button';
 import { MapPin, Phone, Mail, Clock, Send } from 'lucide-react';
 
@@ -66,14 +67,14 @@ export default function ContactPage() {
             <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
+                <FormInput
                   label="Full Name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
                 />
-                <Input
+                <FormInput
                   label="Email Address"
                   name="email"
                   type="email"
@@ -83,7 +84,7 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Input
+              <FormInput
                 label="Subject"
                 name="subject"
                 value={formData.subject}
@@ -91,20 +92,15 @@ export default function ContactPage() {
                 required
               />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Message
-                </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows={6}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-                  placeholder="Tell us how we can help you..."
-                  required
-                />
-              </div>
+              <Textarea
+                label="Message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                rows={6}
+                placeholder="Tell us how we can help you..."
+                required
+              />
 
               <Button type="submit" size="lg" className="w-full">
                 <Send className="h-4 w-4 mr-2" />

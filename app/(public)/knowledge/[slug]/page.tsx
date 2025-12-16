@@ -5,13 +5,14 @@ import { ArrowLeft, Calendar, User, Clock, Share2 } from 'lucide-react';
 import Badge from '../../../components/Badge';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
-export default function KnowledgeArticlePage({ params }: PageProps) {
-  const article = knowledgeArticles.find((a) => a.slug === params.slug);
+export default async function KnowledgeArticlePage({ params }: PageProps) {
+  const { slug } = await params;
+  const article = knowledgeArticles.find((a) => a.slug === slug);
 
   if (!article) {
     notFound();

@@ -1,20 +1,14 @@
 'use client';
 
-import { createContext, useContext, ReactNode, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export type Role = 'FIELD' | 'ADMIN' | 'NGO' | 'AUDITOR';
 
-interface User {
-  id: string;
-  name: string;
-  role: Role;
-}
-
 interface AuthContextType {
-  currentUser: User | null;
+  isAuthenticated: boolean;
+  role: Role | null;
   login: (role: Role) => void;
   logout: () => void;
-  setRole: (role: Role) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -31,35 +25,33 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-export const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [currentUser, setCurrentUser] = useState<User | null>({
-    id: '1',
-    name: 'Test User',
-    role: 'ADMIN', // Default role for testing
-  });
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [role, setRole] = useState<Role | null>(null);
 
-  const login = (role: Role) => {
-    setCurrentUser({
-      id: '1',
-      name: 'Test User',
-      role,
-    });
-    console.log('Logged in as', role);
+  useEffect(() => {
+    const storedAuth = localStorage.getItem('auth');
+    if (storedAuth) {
+      const { isAuthenticated: storedIsAuth, role: storedRole } = JSON.parse(storedAuth);
+      setIsAuthenticated(storedIsAuth);
+      setRole(storedRole);
+    }
+  }, []);
+
+  const login = (selectedRole: Role) => {
+    setIsAuthenticated(true);
+    setRole(selectedRole);
+    localStorage.setItem('auth', JSON.stringify({ isAuthenticated: true, role: selectedRole }));
   };
 
   const logout = () => {
-    setCurrentUser(null);
-    console.log('Logged out');
-  };
-
-  const setRole = (role: Role) => {
-    if (currentUser) {
-      setCurrentUser({ ...currentUser, role });
-    }
+    setIsAuthenticated(false);
+    setRole(null);
+    localStorage.removeItem('auth');
   };
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, logout, setRole }}>
+    <AuthContext.Provider value={{ isAuthenticated, role, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

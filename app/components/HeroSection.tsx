@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import Button from './Button';
 
 export default function HeroSection() {
   return (
@@ -38,14 +37,14 @@ export default function HeroSection() {
             className="flex flex-col sm:flex-row gap-4 justify-center"
           >
             <Link href="/register">
-              <Button size="lg">
+              <button className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-6 py-3 text-lg bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 Get Help Now
-              </Button>
+              </button>
             </Link>
             <Link href="/about">
-              <Button variant="outline" size="lg">
+              <button className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-6 py-3 text-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 Learn More
-              </Button>
+              </button>
             </Link>
           </motion.div>
         </div>

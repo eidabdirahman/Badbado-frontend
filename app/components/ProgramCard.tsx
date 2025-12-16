@@ -3,7 +3,6 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRight, LucideIcon } from 'lucide-react';
-import Button from './Button';
 
 interface ProgramCardProps {
   title: string;
@@ -52,10 +51,10 @@ export default function ProgramCard({
       )}
 
       <Link href={link}>
-        <Button variant="outline" className="w-full justify-between">
+        <button className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-4 py-2 text-base border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full justify-between">
           Learn More
           <ArrowRight className="h-4 w-4" />
-        </Button>
+        </button>
       </Link>
     </motion.div>
   );

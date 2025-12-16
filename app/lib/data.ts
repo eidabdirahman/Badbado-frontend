@@ -252,3 +252,49 @@ export const timeline = [
     description: 'Served over 50,000 beneficiaries with comprehensive aid programs.',
   },
 ];
+
+// Mock Beneficiaries Data
+export const mockBeneficiaries = [
+  { id: 1, name: 'Ahmed Hassan', region: 'Mogadishu', status: 'Active', lastAid: '2024-01-10', needs: ['Food', 'Medical'], phone: '+252 61 1234567' },
+  { id: 2, name: 'Fatima Ali', region: 'Hargeisa', status: 'Active', lastAid: '2024-01-08', needs: ['Shelter'], phone: '+252 63 2345678' },
+  { id: 3, name: 'Mohamed Omar', region: 'Kismayo', status: 'Pending', lastAid: '2024-01-05', needs: ['Food', 'Water'], phone: '+252 64 3456789' },
+  { id: 4, name: 'Amina Yusuf', region: 'Baidoa', status: 'Active', lastAid: '2024-01-12', needs: ['Education'], phone: '+252 65 4567890' },
+  { id: 5, name: 'Hassan Ibrahim', region: 'Mogadishu', status: 'Active', lastAid: '2024-01-09', needs: ['Medical'], phone: '+252 66 5678901' },
+  { id: 6, name: 'Zahra Ahmed', region: 'Hargeisa', status: 'Inactive', lastAid: '2023-12-15', needs: ['Food'], phone: '+252 67 6789012' },
+];
+
+// Mock Distributions Data
+export const mockDistributions = [
+  { id: 1, beneficiary: 'Ahmed Hassan', type: 'Food Aid', quantity: '50kg Rice', date: '2024-01-10', status: 'Completed', location: 'Mogadishu Center' },
+  { id: 2, beneficiary: 'Fatima Ali', type: 'Shelter Kit', quantity: '1 Kit', date: '2024-01-08', status: 'Completed', location: 'Hargeisa Hub' },
+  { id: 3, beneficiary: 'Mohamed Omar', type: 'Water Purification', quantity: '10 Tablets', date: '2024-01-05', status: 'Pending', location: 'Kismayo Depot' },
+  { id: 4, beneficiary: 'Amina Yusuf', type: 'School Supplies', quantity: '1 Set', date: '2024-01-12', status: 'Completed', location: 'Baidoa School' },
+];
+
+// Mock Donations Data
+export const mockDonations = [
+  { id: 1, donor: 'UNICEF', amount: '$50,000', type: 'Cash', date: '2024-01-15', purpose: 'Food Security Program' },
+  { id: 2, donor: 'Red Cross', amount: '1000 Food Packs', type: 'In-kind', date: '2024-01-10', purpose: 'Emergency Relief' },
+  { id: 3, donor: 'WHO', amount: '$30,000', type: 'Cash', date: '2024-01-08', purpose: 'Health Services' },
+];
+
+// Mock Inventory Data
+export const mockInventory = [
+  { id: 1, item: 'Rice', quantity: 5000, unit: 'kg', location: 'Mogadishu Warehouse', status: 'Available' },
+  { id: 2, item: 'Water Tablets', quantity: 10000, unit: 'tablets', location: 'Hargeisa Depot', status: 'Low Stock' },
+  { id: 3, item: 'Medical Kits', quantity: 200, unit: 'kits', location: 'Kismayo Clinic', status: 'Available' },
+];
+
+// Mock Audit Logs
+export const mockAuditLogs = [
+  { id: 1, action: 'User Login', user: 'Field Officer', timestamp: '2024-01-15 09:00', details: 'Successful login from mobile app' },
+  { id: 2, action: 'Aid Distribution', user: 'Admin', timestamp: '2024-01-14 14:30', details: 'Distributed 50kg rice to Ahmed Hassan' },
+  { id: 3, action: 'Beneficiary Update', user: 'NGO', timestamp: '2024-01-13 11:15', details: 'Updated contact info for Fatima Ali' },
+];
+
+// Mock Reports Data
+export const mockReports = [
+  { id: 1, title: 'Monthly Aid Distribution Report', type: 'Distribution', date: '2024-01-01', status: 'Generated' },
+  { id: 2, title: 'Beneficiary Needs Assessment', type: 'Assessment', date: '2024-01-05', status: 'Pending' },
+  { id: 3, title: 'Financial Summary Q4', type: 'Financial', date: '2024-01-10', status: 'Generated' },
+];

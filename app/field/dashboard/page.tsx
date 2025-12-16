@@ -1,7 +1,15 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../contexts/auth';
 import { PageHeader } from '../../components/PageHeader';
-import { StatCard } from '../../components/StatCard';
+import StatCard from '../../components/StatCard';
 import { Table } from '../../components/Table';
+import MapComponent from '../../components/MapComponent';
+import BarChartComponent from '../../components/BarChartComponent';
 import { Users, Truck, ClipboardList, AlertTriangle } from 'lucide-react';
+import { fieldOfficerData, monthlyAidData } from '../../lib/mockData';
 
 const mockStats = [
   { title: 'Total Beneficiaries', value: 1250, icon: Users, trend: { value: 12, isPositive: true } },
@@ -26,6 +34,19 @@ const columns = [
 ];
 
 export default function FieldDashboard() {
+  const { isAuthenticated } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/login');
+    }
+  }, [isAuthenticated, router]);
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <div>
       <PageHeader
@@ -37,6 +58,31 @@ export default function FieldDashboard() {
         {mockStats.map((stat, index) => (
           <StatCard key={index} {...stat} />
         ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        {/* Assigned Regions Map */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Assigned Regions</h2>
+          <MapComponent
+            height="350px"
+            highlightedRegions={['maroodi-jeex', 'togdheer']}
+          />
+          <p className="text-sm text-gray-600 mt-4 text-center">
+            Regions assigned to this field officer
+          </p>
+        </div>
+
+        {/* Aid Distributed by Officer */}
+        <div className="bg-white rounded-lg shadow-md p-6">
+          <BarChartComponent
+            data={fieldOfficerData}
+            height="350px"
+            title="Field Officer Performance"
+            subtitle="Aid distributed by individual field officers"
+            showLegend={false}
+          />
+        </div>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">

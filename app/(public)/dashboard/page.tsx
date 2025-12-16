@@ -1,9 +1,11 @@
 'use client';
 
 import StatCard from '../../components/StatCard';
-import ChartPlaceholder from '../../components/ChartPlaceholder';
 import SectionHeader from '../../components/SectionHeader';
+import MapComponent from '../../components/MapComponent';
+import BarChartComponent from '../../components/BarChartComponent';
 import { impactStats } from '../../lib/data';
+import { monthlyAidData } from '../../lib/mockData';
 import { MapPin, Activity, Users, Package } from 'lucide-react';
 
 export default function Dashboard() {
@@ -46,28 +48,33 @@ export default function Dashboard() {
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          <ChartPlaceholder
-            type="bar"
-            title="Monthly Aid Distribution"
-            description="Beneficiaries served by program type"
-          />
-          <ChartPlaceholder
-            type="line"
-            title="Impact Trends"
-            description="Year-over-year growth in aid delivery"
-          />
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <BarChartComponent
+              data={monthlyAidData}
+              height="350px"
+              title="Monthly Aid Distribution"
+              subtitle="Beneficiaries served by program type"
+              showLegend={true}
+            />
+          </div>
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <BarChartComponent
+              data={monthlyAidData}
+              height="350px"
+              title="Impact Trends"
+              subtitle="Year-over-year growth in aid delivery"
+              showLegend={false}
+            />
+          </div>
         </div>
 
-        {/* Map Placeholder */}
+        {/* Aid Coverage Map */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-12">
           <h3 className="text-xl font-bold text-gray-900 mb-4">Aid Coverage Map</h3>
-          <div className="h-96 bg-gradient-to-br from-green-50 to-blue-50 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-            <div className="text-center">
-              <MapPin className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 text-lg">Interactive coverage map</p>
-              <p className="text-gray-400 text-sm">Showing aid distribution across regions</p>
-            </div>
-          </div>
+          <MapComponent height="400px" interactive={false} />
+          <p className="text-sm text-gray-600 mt-4 text-center">
+            Interactive coverage map showing aid distribution across Somaliland regions
+          </p>
         </div>
 
         {/* Recent Activity */}

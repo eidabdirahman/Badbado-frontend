@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/auth';
 import { Sidebar } from '../components/Sidebar';
-import { Navbar } from '../components/Navbar';
+import RoleTopBar from '../components/RoleTopBar';
 const auditorNavItems = [
   { href: '/auditor/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
   { href: '/auditor/reports', label: 'Reports', icon: 'FileText' },
@@ -16,16 +16,16 @@ export default function AuditorLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { currentUser } = useAuth();
+  const { isAuthenticated } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!currentUser || currentUser.role !== 'AUDITOR') {
-      router.push('/unauthorized');
+    if (!isAuthenticated) {
+      router.push('/login');
     }
-  }, [currentUser, router]);
+  }, [isAuthenticated, router]);
 
-  if (!currentUser || currentUser.role !== 'AUDITOR') {
+  if (!isAuthenticated) {
     return null;
   }
 
@@ -34,7 +34,7 @@ export default function AuditorLayout({
       <div className="flex">
         <Sidebar items={auditorNavItems} />
         <div className="flex-1 flex flex-col">
-          <Navbar />
+          <RoleTopBar />
           <main className="flex-1 p-6">
             {children}
           </main>
