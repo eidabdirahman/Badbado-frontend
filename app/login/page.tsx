@@ -15,7 +15,7 @@ const roleRedirects: Record<Role, string> = {
   FIELD: '/field/dashboard',
   ADMIN: '/admin/dashboard',
   NGO: '/ngo/dashboard',
-  AUDITOR: '/auditor/dashboard',
+  AUDIT: '/audit/dashboard',
 };
 
 export default function LoginPage() {

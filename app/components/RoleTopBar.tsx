@@ -2,6 +2,7 @@
 
 import { useAuth } from '../contexts/auth';
 import Badge from './Badge';
+import OfflineStatus from './OfflineStatus';
 import { LogOut, User } from 'lucide-react';
 
 export default function RoleTopBar() {
@@ -29,13 +30,16 @@ export default function RoleTopBar() {
             {roleLabels[role]}
           </Badge>
         </div>
-        <button
-          onClick={logout}
-          className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-3 py-1.5 text-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center space-x-2"
-        >
-          <LogOut className="h-4 w-4" />
-          <span>Logout</span>
-        </button>
+        <div className="flex items-center space-x-4">
+          {role === 'FIELD' && <OfflineStatus />}
+          <button
+            onClick={logout}
+            className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-3 py-1.5 text-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center space-x-2"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </div>
   );

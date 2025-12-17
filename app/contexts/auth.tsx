@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-export type Role = 'FIELD' | 'ADMIN' | 'NGO' | 'AUDITOR';
+export type Role = 'FIELD' | 'ADMIN' | 'NGO' | 'AUDIT';
 
 interface AuthContextType {
   isAuthenticated: boolean;

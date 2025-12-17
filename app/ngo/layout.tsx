@@ -7,10 +7,8 @@ import { Sidebar } from '../components/Sidebar';
 import RoleTopBar from '../components/RoleTopBar';
 const ngoNavItems = [
   { href: '/ngo/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/ngo/programs', label: 'Programs', icon: 'List' },
-  { href: '/ngo/donations', label: 'Donations', icon: 'Heart' },
+  { href: '/ngo/aid-requests', label: 'Aid Requests', icon: 'Plus' },
   { href: '/ngo/distributions', label: 'Distributions', icon: 'Truck' },
-  { href: '/ngo/reports', label: 'Reports', icon: 'FileText' },
   { href: '/ngo/analytics', label: 'Analytics', icon: 'BarChart' },
 ];
 

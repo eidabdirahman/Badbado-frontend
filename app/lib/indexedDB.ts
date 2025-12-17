@@ -6,7 +6,7 @@ const OFFLINE_DATA_STORE = 'offlineData';
 
 export interface OfflineData {
   id: string;
-  type: 'beneficiary' | 'distribution' | 'assessment';
+  type: 'report';
   data: any;
   timestamp: number;
   synced: boolean;

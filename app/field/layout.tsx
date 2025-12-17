@@ -7,11 +7,6 @@ import { Sidebar } from '../components/Sidebar';
 import RoleTopBar from '../components/RoleTopBar';
 const fieldNavItems = [
   { href: '/field/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/field/beneficiaries', label: 'Beneficiaries', icon: 'Users' },
-  { href: '/field/beneficiaries/new', label: 'New Beneficiary', icon: 'UserPlus' },
-  { href: '/field/needs-assessment', label: 'Needs Assessment', icon: 'ClipboardList' },
-  { href: '/field/distribution', label: 'Distribution', icon: 'Truck' },
-  { href: '/field/offline-sync', label: 'Offline Sync', icon: 'WifiOff' },
   { href: '/field/reports', label: 'Reports', icon: 'FileText' },
 ];
 

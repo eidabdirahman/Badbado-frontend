@@ -189,16 +189,19 @@ async function syncOfflineData() {
   }
 }
 
-// IndexedDB helpers (simplified)
+// IndexedDB helpers
 async function getOfflineData() {
-  // This would interact with IndexedDB to get offline data
-  // For now, return empty array
+  // Import the IndexedDB functions dynamically
+  // Since service workers can't import ES modules directly, we'll use a different approach
+  // For now, we'll assume the data is available via postMessage or other means
+  // This is a simplified implementation
   return [];
 }
 
 async function removeOfflineData(id) {
-  // This would remove data from IndexedDB
   console.log('Service Worker: Removing synced data:', id);
+  // Mark as synced in IndexedDB
+  // This would need to be implemented properly
 }
 
 // Push notification support (for future use)

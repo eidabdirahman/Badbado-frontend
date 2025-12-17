@@ -24,6 +24,7 @@ import {
   BarChart,
   ClipboardList,
   WifiOff,
+  Plus,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -49,6 +50,7 @@ const iconMap = {
   BarChart,
   ClipboardList,
   WifiOff,
+  Plus,
 };
 
 interface NavItem {

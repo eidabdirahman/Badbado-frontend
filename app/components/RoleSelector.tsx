@@ -29,7 +29,7 @@ const roles: { role: Role; label: string; description: string; color: string }[]
     color: 'bg-purple-100 hover:bg-purple-200 border-purple-300',
   },
   {
-    role: 'AUDITOR',
+    role: 'AUDIT',
     label: 'Auditor',
     description: 'Review and audit system activities',
     color: 'bg-orange-100 hover:bg-orange-200 border-orange-300',

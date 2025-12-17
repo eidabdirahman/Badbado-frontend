@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Wifi, WifiOff } from 'lucide-react';
+import { getUnsyncedData, markAsSynced } from '../lib/indexedDB';
 
 export default function OfflineStatus() {
   const [isOnline, setIsOnline] = useState(true);
@@ -11,11 +12,50 @@ export default function OfflineStatus() {
     // Check initial status
     setIsOnline(navigator.onLine);
 
-    const handleOnline = () => {
+    const handleOnline = async () => {
       setIsOnline(true);
       setShowStatus(true);
       // Hide status after 3 seconds
       setTimeout(() => setShowStatus(false), 3000);
+
+      // Sync offline data when coming back online
+      try {
+        const unsyncedData = await getUnsyncedData();
+        if (unsyncedData.length > 0) {
+          console.log('Syncing offline data...', unsyncedData.length, 'items');
+
+          // Send data to server
+          for (const data of unsyncedData) {
+            try {
+              const response = await fetch('/api/sync', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+              });
+
+              if (response.ok) {
+                await markAsSynced(data.id);
+                console.log('Synced item:', data.id);
+              }
+            } catch (error) {
+              console.error('Failed to sync item:', data.id, error);
+            }
+          }
+
+          // Notify user of sync completion
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((registration) => {
+              if ('sync' in registration) {
+                (registration as any).sync.register('background-sync');
+              }
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Sync failed:', error);
+      }
     };
 
     const handleOffline = () => {
