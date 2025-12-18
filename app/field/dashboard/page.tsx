@@ -7,9 +7,7 @@ import { PageHeader } from '../../components/PageHeader';
 import StatCard from '../../components/StatCard';
 import { Table } from '../../components/Table';
 import MapComponent from '../../components/MapComponent';
-import BarChartComponent from '../../components/BarChartComponent';
 import { Users, Truck, ClipboardList, AlertTriangle } from 'lucide-react';
-import { fieldOfficerData, monthlyAidData } from '../../lib/mockData';
 
 const mockStats = [
   { title: 'Total Beneficiaries', value: 1250, icon: Users, trend: { value: 12, isPositive: true } },
@@ -61,27 +59,32 @@ export default function FieldDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        {/* Assigned Regions Map */}
+        {/* Aid Status Map */}
         <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Assigned Regions</h2>
-          <MapComponent
-            height="350px"
-            highlightedRegions={['maroodi-jeex', 'togdheer']}
-          />
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Aid Status Map</h2>
+          <MapComponent height="350px" />
           <p className="text-sm text-gray-600 mt-4 text-center">
-            Regions assigned to this field officer
+            Real-time aid distribution status across regions
           </p>
         </div>
 
-        {/* Aid Distributed by Officer */}
+        {/* Performance Metrics */}
         <div className="bg-white rounded-lg shadow-md p-6">
-          <BarChartComponent
-            data={fieldOfficerData}
-            height="350px"
-            title="Field Officer Performance"
-            subtitle="Aid distributed by individual field officers"
-            showLegend={false}
-          />
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Performance Metrics</h2>
+          <div className="space-y-4">
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+              <span className="text-gray-700">Reports Submitted</span>
+              <span className="font-semibold text-blue-600">12</span>
+            </div>
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+              <span className="text-gray-700">Aid Distributed</span>
+              <span className="font-semibold text-green-600">89</span>
+            </div>
+            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+              <span className="text-gray-700">Beneficiaries Served</span>
+              <span className="font-semibold text-purple-600">1,250</span>
+            </div>
+          </div>
         </div>
       </div>
 

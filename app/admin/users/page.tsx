@@ -1,75 +1,160 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '../../contexts/auth';
 import { PageHeader } from '../../components/PageHeader';
 import { Table } from '../../components/Table';
 import Button from '../../components/Button';
 import Badge from '../../components/Badge';
 import FormInput from '../../components/FormInput';
-import { UserPlus, ToggleLeft, ToggleRight } from 'lucide-react';
+import { UserPlus, ToggleLeft, ToggleRight, Loader2, AlertTriangle } from 'lucide-react';
+import { apiService } from '../../lib/api';
+import toast from 'react-hot-toast';
 
-const initialUsers = [
-  { id: 1, name: 'Ahmed Hassan', email: 'ahmed@badbado.org', role: 'Field Officer', status: 'Active', lastLogin: '2024-01-15' },
-  { id: 2, name: 'Fatima Ali', email: 'fatima@badbado.org', role: 'Admin', status: 'Active', lastLogin: '2024-01-14' },
-  { id: 3, name: 'Mohamed Omar', email: 'mohamed@unicef.org', role: 'NGO', status: 'Active', lastLogin: '2024-01-13' },
-  { id: 4, name: 'Amina Yusuf', email: 'amina@who.org', role: 'NGO', status: 'Inactive', lastLogin: '2024-01-10' },
-];
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+}
 
 const columns = [
   { key: 'name' as const, header: 'Name' },
   { key: 'email' as const, header: 'Email' },
   { key: 'role' as const, header: 'Role' },
   { key: 'status' as const, header: 'Status' },
-  { key: 'lastLogin' as const, header: 'Last Login' },
+  { key: 'createdAt' as const, header: 'Created' },
   { key: 'actions' as const, header: 'Actions' },
 ];
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState(initialUsers);
+  const { isAuthenticated, role } = useAuth();
+  const router = useRouter();
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string>('');
   const [showForm, setShowForm] = useState(false);
-  const [formRole, setFormRole] = useState<'NGO' | 'Field Officer'>('NGO');
-  const [formData, setFormData] = useState({ name: '', email: '' });
+  const [formRole, setFormRole] = useState<'ngo' | 'field_officer' | 'audit'>('ngo');
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [creating, setCreating] = useState(false);
 
-  const handleCreateUser = () => {
-    if (formData.name && formData.email) {
-      const newUser = {
-        id: users.length + 1,
-        name: formData.name,
-        email: formData.email,
-        role: formRole,
-        status: 'Active',
-        lastLogin: 'Never',
-      };
-      setUsers([...users, newUser]);
-      setFormData({ name: '', email: '' });
-      setShowForm(false);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
+
+    if (role !== 'admin') {
+      router.push('/unauthorized');
+      return;
+    }
+
+    fetchUsers();
+  }, [isAuthenticated, role, router]);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await apiService.getUsers();
+      if (response.success && response.data) {
+        setUsers(response.data);
+      } else {
+        setError(response.message || 'Failed to load users');
+      }
+    } catch (err) {
+      setError('Failed to load users');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const toggleUserStatus = (id: number) => {
-    setUsers(users.map(user =>
-      user.id === id
-        ? { ...user, status: user.status === 'Active' ? 'Inactive' : 'Active' }
-        : user
-    ));
+  const handleCreateUser = async () => {
+    if (!formData.name || !formData.email || !formData.password) return;
+
+    try {
+      setCreating(true);
+      const response = await apiService.createUser({
+        name: formData.name,
+        email: formData.email,
+        password: formData.password,
+        role: formRole
+      });
+
+      if (response.success) {
+        setFormData({ name: '', email: '', password: '' });
+        setShowForm(false);
+        fetchUsers(); // Refresh the list
+        toast.success(`${formRole.replace('_', ' ').toUpperCase()} user created successfully`);
+      } else {
+        setError(response.message || 'Failed to create user');
+      }
+    } catch (err) {
+      setError('Failed to create user');
+    } finally {
+      setCreating(false);
+    }
   };
 
-  const renderActions = (user: typeof initialUsers[0]) => (
+  const toggleUserStatus = async (userId: number, currentStatus: boolean) => {
+    try {
+      const response = await apiService.updateUserStatus(userId, !currentStatus);
+      if (response.success) {
+        fetchUsers(); // Refresh the list
+        toast.success(`User ${!currentStatus ? 'enabled' : 'disabled'} successfully`);
+      } else {
+        setError(response.message || 'Failed to update user status');
+      }
+    } catch (err) {
+      setError('Failed to update user status');
+    }
+  };
+
+  const renderActions = (user: User) => (
     <Button
       variant="secondary"
       size="sm"
-      onClick={() => toggleUserStatus(user.id)}
+      onClick={() => toggleUserStatus(user.id, user.isActive)}
     >
-      {user.status === 'Active' ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}
-      {user.status === 'Active' ? 'Disable' : 'Enable'}
+      {user.isActive ? <ToggleRight className="h-4 w-4" /> : <ToggleLeft className="h-4 w-4" />}
+      {user.isActive ? 'Disable' : 'Enable'}
     </Button>
   );
 
   const dataWithActions = users.map(user => ({
     ...user,
+    status: user.isActive ? 'Active' : 'Inactive',
+    createdAt: new Date(user.createdAt).toLocaleDateString(),
     actions: renderActions(user),
   }));
+
+  if (!isAuthenticated || role !== 'admin') {
+    return null;
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (error && !showForm) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Error Loading Users</h2>
+          <p className="text-gray-600">{error}</p>
+          <Button onClick={fetchUsers} className="mt-4">Retry</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -78,37 +163,59 @@ export default function AdminUsersPage() {
         description="Manage system users"
         actions={
           <div className="flex gap-2">
-            <Button variant="primary" onClick={() => { setFormRole('NGO'); setShowForm(true); }}>
+            <Button variant="primary" onClick={() => { setFormRole('ngo'); setShowForm(true); }}>
               <UserPlus className="h-4 w-4 mr-2" />
               Create NGO User
             </Button>
-            <Button variant="primary" onClick={() => { setFormRole('Field Officer'); setShowForm(true); }}>
+            <Button variant="primary" onClick={() => { setFormRole('field_officer'); setShowForm(true); }}>
               <UserPlus className="h-4 w-4 mr-2" />
-              Create Field Officer User
+              Create Field Officer
+            </Button>
+            <Button variant="primary" onClick={() => { setFormRole('audit'); setShowForm(true); }}>
+              <UserPlus className="h-4 w-4 mr-2" />
+              Create Audit User
             </Button>
           </div>
         }
       />
 
+      {error && showForm && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+          {error}
+        </div>
+      )}
+
       {showForm && (
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h3 className="text-lg font-semibold mb-4">Create {formRole} User</h3>
-          <div className="grid grid-cols-2 gap-4 mb-4">
+          <h3 className="text-lg font-semibold mb-4">Create {formRole.replace('_', ' ').toUpperCase()} User</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <FormInput
               label="Name"
               value={formData.name}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, name: e.target.value })}
+              required
             />
             <FormInput
               label="Email"
               type="email"
               value={formData.email}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, email: e.target.value })}
+              required
+            />
+            <FormInput
+              label="Password"
+              type="password"
+              value={formData.password}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, password: e.target.value })}
+              required
             />
           </div>
           <div className="flex gap-2">
-            <Button variant="primary" onClick={handleCreateUser}>Create</Button>
-            <Button variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button>
+            <Button variant="primary" onClick={handleCreateUser} disabled={creating}>
+              {creating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Create
+            </Button>
+            <Button variant="secondary" onClick={() => { setShowForm(false); setError(''); }}>Cancel</Button>
           </div>
         </div>
       )}

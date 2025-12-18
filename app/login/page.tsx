@@ -3,31 +3,29 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import FormInput from '../components/FormInput';
 import AuthCard from '../components/AuthCard';
-import RoleSelector from '../components/RoleSelector';
-import { useAuth } from '../contexts/auth';
-import { Role } from '../contexts/auth';
+import { useAuth, Role } from '../contexts/auth';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 const roleRedirects: Record<Role, string> = {
-  FIELD: '/field/dashboard',
-  ADMIN: '/admin/dashboard',
-  NGO: '/ngo/dashboard',
-  AUDIT: '/audit/dashboard',
+  admin: '/admin/dashboard',
+  ngo: '/ngo/dashboard',
+  field_officer: '/field/dashboard',
+  audit: '/audit/dashboard',
 };
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const router = useRouter();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string>('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -38,34 +36,43 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedRole) return;
-
     setIsLoading(true);
+    setError('');
 
-    // Simulate login process
-    setTimeout(() => {
-      login(selectedRole);
-      router.push(roleRedirects[selectedRole]);
-      setIsLoading(false);
-    }, 1000);
+    try {
+      const result = await login(formData.email, formData.password);
+
+      if (result.success && user) {
+        toast.success('Login successful!');
+        const redirectPath = roleRedirects[user.role];
+        router.push(redirectPath);
+      } else {
+        setError(result.message || 'Login failed');
+      }
+    } catch (error) {
+      setError('Login failed. Please try again.');
+    }
+
+    setIsLoading(false);
   };
 
   return (
     <AuthCard title="Welcome Back">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <RoleSelector
-          selectedRole={selectedRole}
-          onRoleSelect={setSelectedRole}
-        />
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            {error}
+          </div>
+        )}
 
         <FormInput
-          label="Email or Phone"
+          label="Email"
           name="email"
-          type="text"
+          type="email"
           value={formData.email}
           onChange={handleChange}
           required
-          placeholder="Enter your email or phone"
+          placeholder="Enter your email"
         />
 
         <div className="relative">
@@ -90,7 +97,7 @@ export default function LoginPage() {
         <button
           type="submit"
           className="w-full inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-6 py-3 text-lg bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={isLoading || !selectedRole}
+          disabled={isLoading}
         >
           {isLoading ? (
             <div className="flex items-center">
