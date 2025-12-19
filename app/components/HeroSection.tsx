@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import BrandLogo from './BrandLogo';
 
 export default function HeroSection() {
   return (
@@ -10,10 +11,19 @@ export default function HeroSection() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+            className="mb-8"
+          >
+            <BrandLogo size="lg" showText={false} className="justify-center" />
+          </motion.div>
+
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="text-4xl md:text-6xl font-bold text-gray-900 mb-6"
           >
             Caawinta Dadka <br />
@@ -24,10 +34,20 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto"
+            className="text-xl text-gray-600 mb-4 max-w-3xl mx-auto"
           >
             Comprehensive aid management system supporting communities in need
             with transparent, efficient, and impactful humanitarian assistance.
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="text-lg text-gray-500 mb-8 max-w-4xl mx-auto"
+          >
+            Badbado is being implemented in Somaliland to coordinate humanitarian aid,
+            reduce duplication, and ensure help reaches the right communities at the right time.
           </motion.p>
 
           <motion.div

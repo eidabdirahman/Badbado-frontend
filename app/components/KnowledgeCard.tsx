@@ -53,7 +53,7 @@ export default function KnowledgeCard({
           </div>
           <div className="flex-1">
             <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">
-              <Link href={`/knowledge/${slug}`} className="hover:text-blue-600 transition-colors">
+              <Link href={`/articles/${slug}`} className="hover:text-blue-600 transition-colors">
                 {title}
               </Link>
             </h3>

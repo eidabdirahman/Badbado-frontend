@@ -1,203 +1,354 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { Table } from '../../components/Table';
 import Button from '../../components/Button';
 import Select from '../../components/Select';
 import FormInput from '../../components/FormInput';
 import Textarea from '../../components/Textarea';
-import { AlertTriangle } from 'lucide-react';
+import api from '../../lib/api';
+import { AlertTriangle, Upload } from 'lucide-react';
 
-// Mock verified needs data (would come from admin-verified reports)
-const mockVerifiedNeeds = [
-  {
-    id: 1,
-    location: 'Mogadishu',
-    needType: 'Food Aid',
-    priority: 'Critical',
-    quantity: '500kg',
-    status: 'Available',
-    description: 'Emergency food supplies needed for displaced families'
-  },
-  {
-    id: 2,
-    location: 'Hargeisa',
-    needType: 'Medical Supplies',
-    priority: 'High',
-    quantity: '200 units',
-    status: 'Available',
-    description: 'Medical kits for rural clinics'
-  },
-  {
-    id: 3,
-    location: 'Kismayo',
-    needType: 'Water Purification',
-    priority: 'Medium',
-    quantity: '1000 tablets',
-    status: 'Requested', // Already requested by another NGO
-    description: 'Water purification tablets for affected communities'
-  },
+interface AidRequest {
+  id: number;
+  region: string;
+  district: string | null;
+  village: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  aidType: string;
+  quantity: number;
+  expectedDeliveryDate: string | null;
+  reason: string | null;
+  images: string[];
+  documents: string[];
+  status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+  rejectionReason: string | null;
+  createdAt: string;
+}
+
+const aidTypes = [
+  'Water',
+  'Food',
+  'Nutrition',
+  'Medical Supplies',
+  'Shelter Materials',
+  'Sanitation',
+  'Education',
+  'Other'
 ];
 
 const columns = [
   { key: 'location' as const, header: 'Location' },
-  { key: 'needType' as const, header: 'Need Type' },
-  { key: 'priority' as const, header: 'Priority' },
+  { key: 'aidType' as const, header: 'Aid Type' },
   { key: 'quantity' as const, header: 'Quantity' },
+  { key: 'expectedDeliveryDate' as const, header: 'Expected Delivery' },
   { key: 'status' as const, header: 'Status' },
-  { key: 'actions' as const, header: 'Actions' },
+  { key: 'createdAt' as const, header: 'Submitted' },
 ];
 
 export default function NgoAidRequestsPage() {
-  const [verifiedNeeds, setVerifiedNeeds] = useState(mockVerifiedNeeds);
+  const [aidRequests, setAidRequests] = useState<AidRequest[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [selectedNeed, setSelectedNeed] = useState<typeof mockVerifiedNeeds[0] | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [requestForm, setRequestForm] = useState({
+    region: '',
+    district: '',
+    village: '',
+    latitude: '',
+    longitude: '',
+    aidType: '',
     quantity: '',
-    justification: '',
-    deliveryTimeline: '',
+    expectedDeliveryDate: '',
+    reason: '',
   });
-  const [doubleAidWarning, setDoubleAidWarning] = useState<string | null>(null);
+  const [images, setImages] = useState<File[]>([]);
+  const [documents, setDocuments] = useState<File[]>([]);
 
-  const handleRequestAid = (need: typeof mockVerifiedNeeds[0]) => {
-    // Check for double-aid prevention (backend logic)
-    if (need.status === 'Requested') {
-      setDoubleAidWarning('This aid need has already been requested by another NGO. Multiple requests for the same need are not allowed.');
-      return;
+  useEffect(() => {
+    fetchMyRequests();
+  }, []);
+
+  const fetchMyRequests = async () => {
+    try {
+      const response = await api.getMyAidRequests();
+      setAidRequests(response.data || []);
+    } catch (error) {
+      console.error('Failed to fetch aid requests:', error);
+    } finally {
+      setLoading(false);
     }
-
-    setSelectedNeed(need);
-    setShowRequestForm(true);
-    setRequestForm({
-      quantity: need.quantity,
-      justification: '',
-      deliveryTimeline: '',
-    });
   };
 
-  const handleSubmitRequest = (e: React.FormEvent) => {
+  const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
 
-    // Simulate backend check for double-aid
-    if (selectedNeed?.status === 'Requested') {
-      setDoubleAidWarning('Request blocked: This aid need is already assigned to another NGO.');
-      return;
+    try {
+      const formData = new FormData();
+
+      // Add form fields
+      Object.entries(requestForm).forEach(([key, value]) => {
+        if (value) formData.append(key, value);
+      });
+
+      // Add files
+      images.forEach((file, index) => {
+        formData.append('images', file);
+      });
+      documents.forEach((file, index) => {
+        formData.append('documents', file);
+      });
+
+      await api.createAidRequestWithFiles(formData);
+
+      alert('Aid request submitted successfully!');
+      setShowRequestForm(false);
+      setRequestForm({
+        region: '',
+        district: '',
+        village: '',
+        latitude: '',
+        longitude: '',
+        aidType: '',
+        quantity: '',
+        expectedDeliveryDate: '',
+        reason: '',
+      });
+      setImages([]);
+      setDocuments([]);
+      fetchMyRequests();
+    } catch (error: any) {
+      console.error('Failed to submit request:', error);
+      alert(error.response?.data?.message || 'Failed to submit request');
+    } finally {
+      setSubmitting(false);
     }
-
-    // Submit request
-    console.log('Aid request submitted:', { need: selectedNeed, request: requestForm });
-
-    // Update status
-    setVerifiedNeeds(needs =>
-      needs.map(need =>
-        need.id === selectedNeed?.id
-          ? { ...need, status: 'Requested' }
-          : need
-      )
-    );
-
-    setShowRequestForm(false);
-    setSelectedNeed(null);
-    alert('Aid request submitted successfully!');
   };
 
-  const renderActions = (need: typeof mockVerifiedNeeds[0]) => {
-    if (need.status === 'Requested') {
-      return (
-        <span className="text-sm text-gray-500 flex items-center">
-          <AlertTriangle className="h-4 w-4 mr-1" />
-          Already Requested
-        </span>
-      );
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'images' | 'documents') => {
+    const files = Array.from(e.target.files || []);
+    if (type === 'images') {
+      setImages(prev => [...prev, ...files]);
+    } else {
+      setDocuments(prev => [...prev, ...files]);
     }
+  };
 
+  const removeFile = (index: number, type: 'images' | 'documents') => {
+    if (type === 'images') {
+      setImages(prev => prev.filter((_, i) => i !== index));
+    } else {
+      setDocuments(prev => prev.filter((_, i) => i !== index));
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    const statusClasses = {
+      PENDING_REVIEW: 'bg-yellow-100 text-yellow-800',
+      APPROVED: 'bg-green-100 text-green-800',
+      REJECTED: 'bg-red-100 text-red-800',
+    };
     return (
-      <Button
-        variant="primary"
-        size="sm"
-        onClick={() => handleRequestAid(need)}
-      >
-        Request Aid
-      </Button>
+      <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusClasses[status as keyof typeof statusClasses] || 'bg-gray-100 text-gray-800'}`}>
+        {status.replace('_', ' ')}
+      </span>
     );
   };
 
-  const dataWithActions = verifiedNeeds.map(need => ({
-    ...need,
-    actions: renderActions(need),
+  const dataWithFormatted = aidRequests.map(request => ({
+    ...request,
+    location: `${request.region}${request.district ? `, ${request.district}` : ''}${request.village ? `, ${request.village}` : ''}`,
+    expectedDeliveryDate: request.expectedDeliveryDate ? new Date(request.expectedDeliveryDate).toLocaleDateString() : 'Not specified',
+    status: getStatusBadge(request.status),
+    createdAt: new Date(request.createdAt).toLocaleDateString(),
   }));
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div>
       <PageHeader
         title="Aid Requests"
-        description="Request verified aid needs for delivery"
+        description="Submit location-based aid requests for admin approval"
       />
 
-      {doubleAidWarning && (
-        <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-          <div className="flex items-center">
-            <AlertTriangle className="h-5 w-5 text-red-600 mr-2" />
-            <div>
-              <h3 className="text-sm font-medium text-red-800">Double-Aid Prevention Warning</h3>
-              <p className="text-sm text-red-700 mt-1">{doubleAidWarning}</p>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="mb-6">
+        <Button onClick={() => setShowRequestForm(true)}>
+          Submit New Aid Request
+        </Button>
+      </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="mb-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Available Verified Needs</h3>
-          <p className="text-sm text-gray-600">These needs have been verified by administrators and are available for NGO requests.</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">My Aid Requests</h3>
+          <p className="text-sm text-gray-600">Track the status of your submitted aid requests.</p>
         </div>
 
-        <Table data={dataWithActions} columns={columns} />
+        <Table data={dataWithFormatted} columns={columns} />
       </div>
 
-      {showRequestForm && selectedNeed && (
+      {showRequestForm && (
         <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+          <div className="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white max-h-[90vh] overflow-y-auto">
             <div className="mt-3">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Request Aid</h3>
-
-              <div className="mb-4 p-3 bg-gray-50 rounded-lg">
-                <h4 className="font-medium text-gray-900">{selectedNeed.location}</h4>
-                <p className="text-sm text-gray-600">{selectedNeed.needType} - {selectedNeed.quantity}</p>
-                <p className="text-sm text-gray-600">{selectedNeed.description}</p>
-              </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-4">Submit Aid Request</h3>
 
               <form onSubmit={handleSubmitRequest} className="space-y-4">
-                <FormInput
-                  label="Requested Quantity"
-                  type="text"
-                  value={requestForm.quantity}
-                  onChange={(e) => setRequestForm(prev => ({ ...prev, quantity: e.target.value }))}
-                  placeholder="Enter quantity needed"
-                  required
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormInput
+                    label="Region"
+                    type="text"
+                    value={requestForm.region}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, region: e.target.value }))}
+                    placeholder="e.g., Banadir"
+                    required
+                  />
+
+                  <FormInput
+                    label="District"
+                    type="text"
+                    value={requestForm.district}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, district: e.target.value }))}
+                    placeholder="e.g., Hodan"
+                  />
+
+                  <FormInput
+                    label="Village"
+                    type="text"
+                    value={requestForm.village}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, village: e.target.value }))}
+                    placeholder="e.g., Wardhiigley"
+                  />
+
+                  <Select
+                    label="Aid Type"
+                    value={requestForm.aidType}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, aidType: e.target.value }))}
+                    required
+                  >
+                    <option value="">Select aid type...</option>
+                    {aidTypes.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </Select>
+
+                  <FormInput
+                    label="Quantity"
+                    type="number"
+                    value={requestForm.quantity}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, quantity: e.target.value }))}
+                    placeholder="Enter quantity"
+                    required
+                  />
+
+                  <FormInput
+                    label="Expected Delivery Date"
+                    type="date"
+                    value={requestForm.expectedDeliveryDate}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, expectedDeliveryDate: e.target.value }))}
+                  />
+
+                  <FormInput
+                    label="Latitude"
+                    type="number"
+                    step="any"
+                    value={requestForm.latitude}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, latitude: e.target.value }))}
+                    placeholder="Optional"
+                  />
+
+                  <FormInput
+                    label="Longitude"
+                    type="number"
+                    step="any"
+                    value={requestForm.longitude}
+                    onChange={(e) => setRequestForm(prev => ({ ...prev, longitude: e.target.value }))}
+                    placeholder="Optional"
+                  />
+                </div>
 
                 <Textarea
-                  label="Justification"
-                  value={requestForm.justification}
-                  onChange={(e) => setRequestForm(prev => ({ ...prev, justification: e.target.value }))}
-                  placeholder="Explain why your NGO is best suited to deliver this aid"
+                  label="Reason / Justification"
+                  value={requestForm.reason}
+                  onChange={(e) => setRequestForm(prev => ({ ...prev, reason: e.target.value }))}
+                  placeholder="Explain the need and why your NGO should deliver this aid"
                   required
                 />
 
-                <Select
-                  label="Delivery Timeline"
-                  value={requestForm.deliveryTimeline}
-                  onChange={(e) => setRequestForm(prev => ({ ...prev, deliveryTimeline: e.target.value }))}
-                  required
-                >
-                  <option value="">Select timeline...</option>
-                  <option value="Immediate">Immediate (within 24 hours)</option>
-                  <option value="1-3 days">1-3 days</option>
-                  <option value="1 week">Within 1 week</option>
-                  <option value="2 weeks">Within 2 weeks</option>
-                </Select>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Images (Optional)
+                    </label>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={(e) => handleFileChange(e, 'images')}
+                      className="hidden"
+                      id="images"
+                    />
+                    <label htmlFor="images" className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                      <Upload className="h-4 w-4 mr-2" />
+                      Upload Images
+                    </label>
+                    {images.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        {images.map((file, index) => (
+                          <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
+                            <span className="text-sm">{file.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index, 'images')}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Documents (Optional)
+                    </label>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) => handleFileChange(e, 'documents')}
+                      className="hidden"
+                      id="documents"
+                    />
+                    <label htmlFor="documents" className="cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                      <Upload className="h-4 w-4 mr-2" />
+                      Upload Documents
+                    </label>
+                    {documents.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        {documents.map((file, index) => (
+                          <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
+                            <span className="text-sm">{file.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeFile(index, 'documents')}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
 
                 <div className="flex justify-end space-x-3 pt-4">
                   <Button
@@ -205,14 +356,25 @@ export default function NgoAidRequestsPage() {
                     variant="secondary"
                     onClick={() => {
                       setShowRequestForm(false);
-                      setSelectedNeed(null);
-                      setDoubleAidWarning(null);
+                      setRequestForm({
+                        region: '',
+                        district: '',
+                        village: '',
+                        latitude: '',
+                        longitude: '',
+                        aidType: '',
+                        quantity: '',
+                        expectedDeliveryDate: '',
+                        reason: '',
+                      });
+                      setImages([]);
+                      setDocuments([]);
                     }}
                   >
                     Cancel
                   </Button>
-                  <Button type="submit">
-                    Submit Request
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? 'Submitting...' : 'Submit Request'}
                   </Button>
                 </div>
               </form>

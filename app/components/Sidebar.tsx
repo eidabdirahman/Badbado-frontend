@@ -25,8 +25,10 @@ import {
   ClipboardList,
   WifiOff,
   Plus,
+  MessageCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import BrandLogo from './BrandLogo';
 
 const iconMap = {
   Home,
@@ -51,6 +53,7 @@ const iconMap = {
   ClipboardList,
   WifiOff,
   Plus,
+  MessageCircle,
 };
 
 interface NavItem {
@@ -68,8 +71,8 @@ export const Sidebar = ({ items }: SidebarProps) => {
 
   return (
     <div className="w-64 bg-white border-r border-gray-200 h-full">
-      <div className="p-4">
-        <h2 className="text-lg font-semibold text-gray-800">Badbado System</h2>
+      <div className="p-4 border-b border-gray-200">
+        <BrandLogo size="md" href="/admin/dashboard" />
       </div>
       <nav className="px-2">
         <ul className="space-y-1">

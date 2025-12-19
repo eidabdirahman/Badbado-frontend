@@ -9,7 +9,7 @@ import Select from '../../components/Select';
 import Textarea from '../../components/Textarea';
 import Button from '../../components/Button';
 import { apiService } from '../../lib/api';
-import { Loader2, Upload, X, MapPin, Camera, FileText } from 'lucide-react';
+import { Loader2, Upload, X, MapPin, Camera, FileText, Edit, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface FieldReport {
@@ -22,10 +22,12 @@ interface FieldReport {
   needs?: string;
   households?: number;
   comment?: string;
+  aidStatus: string;
   images: string[];
   documents: string[];
   status: string;
   createdAt: string;
+  adminComment?: string;
 }
 
 export default function FieldReportsPage() {
@@ -36,6 +38,7 @@ export default function FieldReportsPage() {
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string>('');
+  const [editingReport, setEditingReport] = useState<FieldReport | null>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -47,6 +50,7 @@ export default function FieldReportsPage() {
     needs: '',
     households: '',
     comment: '',
+    aidStatus: 'NEEDS_HELP',
   });
 
   // File states
@@ -84,6 +88,70 @@ export default function FieldReportsPage() {
       setError('Failed to load reports');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEditReport = (report: FieldReport) => {
+    if (!canEditReport(report.status)) return;
+
+    setEditingReport(report);
+    setFormData({
+      region: report.region,
+      district: report.district || '',
+      village: report.village || '',
+      latitude: report.latitude?.toString() || '',
+      longitude: report.longitude?.toString() || '',
+      needs: report.needs || '',
+      households: report.households?.toString() || '',
+      comment: report.comment || '',
+      aidStatus: report.aidStatus || 'NEEDS_HELP',
+    });
+    setActiveTab('create');
+  };
+
+  const handleUpdateReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReport) return;
+
+    setSubmitting(true);
+    setError('');
+
+    const loadingToast = toast.loading('Updating report...');
+
+    try {
+      const updateData = new FormData();
+
+      // Add form fields
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value) updateData.append(key, value);
+      });
+
+      // Add images
+      images.forEach((image, index) => {
+        updateData.append('images', image);
+      });
+
+      // Add documents
+      documents.forEach((doc, index) => {
+        updateData.append('documents', doc);
+      });
+
+      const response = await apiService.updateFieldReport(editingReport.id, updateData);
+
+      if (response.success) {
+        resetForm();
+        loadReports();
+        toast.dismiss(loadingToast);
+        toast.success('Report updated successfully!');
+      } else {
+        toast.dismiss(loadingToast);
+        setError(response.message || 'Failed to update report');
+      }
+    } catch (err: any) {
+      toast.dismiss(loadingToast);
+      setError(err.response?.data?.message || 'Failed to update report');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -182,6 +250,12 @@ export default function FieldReportsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (editingReport) {
+      await handleUpdateReport(e);
+      return;
+    }
+
     setSubmitting(true);
     setError('');
 
@@ -209,19 +283,7 @@ export default function FieldReportsPage() {
 
       if (response.success) {
         // Reset form
-        setFormData({
-          region: '',
-          district: '',
-          village: '',
-          latitude: '',
-          longitude: '',
-          needs: '',
-          households: '',
-          comment: '',
-        });
-        setImages([]);
-        setDocuments([]);
-        setImagePreviews([]);
+        resetForm();
 
         // Reload reports
         loadReports();
@@ -239,13 +301,36 @@ export default function FieldReportsPage() {
     }
   };
 
+  const resetForm = () => {
+    setFormData({
+      region: '',
+      district: '',
+      village: '',
+      latitude: '',
+      longitude: '',
+      needs: '',
+      households: '',
+      comment: '',
+      aidStatus: 'NEEDS_HELP',
+    });
+    setImages([]);
+    setDocuments([]);
+    setImagePreviews([]);
+    setEditingReport(null);
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-yellow-100 text-yellow-800';
       case 'verified': return 'bg-green-100 text-green-800';
       case 'rejected': return 'bg-red-100 text-red-800';
+      case 'recheck': return 'bg-orange-100 text-orange-800';
       default: return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const canEditReport = (status: string) => {
+    return status === 'pending' || status === 'recheck';
   };
 
   if (!isAuthenticated || role !== 'field_officer') {
@@ -294,6 +379,23 @@ export default function FieldReportsPage() {
         <div className="p-6">
           {activeTab === 'create' && (
             <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {editingReport ? 'Edit Report' : 'Create New Report'}
+                </h2>
+                {editingReport && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      resetForm();
+                      setActiveTab('view');
+                    }}
+                  >
+                    Cancel Edit
+                  </Button>
+                )}
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormInput
                   label="Region"
@@ -370,6 +472,20 @@ export default function FieldReportsPage() {
                   value={formData.households}
                   onChange={(e) => setFormData(prev => ({ ...prev, households: e.target.value }))}
                   placeholder="Enter number of households"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Select
+                  label="Aid Status"
+                  value={formData.aidStatus}
+                  onChange={(e) => setFormData(prev => ({ ...prev, aidStatus: e.target.value }))}
+                  options={[
+                    { value: 'NEEDS_HELP', label: 'Needs Help (Red)' },
+                    { value: 'PARTIALLY_AIDED', label: 'Partially Aided (Orange)' },
+                    { value: 'FULLY_AIDED', label: 'Fully Aided (Green)' },
+                  ]}
+                  required
                 />
               </div>
 
@@ -479,6 +595,7 @@ export default function FieldReportsPage() {
                       needs: '',
                       households: '',
                       comment: '',
+                      aidStatus: 'NEEDS_HELP',
                     });
                     setImages([]);
                     setDocuments([]);
@@ -534,20 +651,43 @@ export default function FieldReportsPage() {
                     </div>
                     {r.comment && (
                       <div className="mb-4 p-2 bg-gray-50 rounded text-sm">
-                        <strong>Comments:</strong> {r.comment}
+                        <strong>Your Comments:</strong> {r.comment}
                       </div>
                     )}
-                    <div className="flex gap-4">
-                      {r.images.length > 0 && (
-                        <div>
-                          <strong className="text-sm">Images:</strong> {r.images.length}
-                        </div>
-                      )}
-                      {r.documents.length > 0 && (
-                        <div>
-                          <strong className="text-sm">Documents:</strong> {r.documents.length}
-                        </div>
-                      )}
+                    {r.adminComment && (
+                      <div className="mb-4 p-2 bg-blue-50 rounded text-sm">
+                        <strong>Admin Comment:</strong> {r.adminComment}
+                      </div>
+                    )}
+                    <div className="flex justify-between items-center">
+                      <div className="flex gap-4">
+                        {r.images.length > 0 && (
+                          <div>
+                            <strong className="text-sm">Images:</strong> {r.images.length}
+                          </div>
+                        )}
+                        {r.documents.length > 0 && (
+                          <div>
+                            <strong className="text-sm">Documents:</strong> {r.documents.length}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        {canEditReport(r.status) && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleEditReport(r)}
+                          >
+                            <Edit className="h-4 w-4 mr-1" />
+                            Edit
+                          </Button>
+                        )}
+                        <Button variant="secondary" size="sm">
+                          <Eye className="h-4 w-4 mr-1" />
+                          View
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))

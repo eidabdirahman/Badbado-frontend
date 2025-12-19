@@ -1,7 +1,7 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import toast from 'react-hot-toast';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
 interface ApiResponse<T = any> {
   success: boolean;
@@ -127,8 +127,23 @@ class ApiService {
     return response.data;
   }
 
-  async updateFieldReportStatus(id: number, status: string): Promise<ApiResponse<any>> {
-    const response = await this.axiosInstance.patch(`/field-reports/${id}`, { status });
+  async getPendingFieldReports(limit?: number): Promise<ApiResponse<any[]>> {
+    const params = limit ? { limit: limit.toString() } : {};
+    const response = await this.axiosInstance.get('/field-reports/pending', { params });
+    return response.data;
+  }
+
+  async updateFieldReport(id: number, formData: FormData): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.put(`/field-reports/${id}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+
+  async updateFieldReportStatus(id: number, status: string, adminComment?: string): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.patch(`/field-reports/${id}`, { status, adminComment });
     return response.data;
   }
 
@@ -148,8 +163,17 @@ class ApiService {
     return response.data;
   }
 
-  async updateAidRequestStatus(id: number, status: string): Promise<ApiResponse<any>> {
-    const response = await this.axiosInstance.patch(`/aid-requests/${id}`, { status });
+  async createAidRequestWithFiles(formData: FormData): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.post('/aid-requests', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+
+  async updateAidRequestStatus(id: number, status: string, rejectionReason?: string): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.patch(`/aid-requests/${id}`, { status, rejectionReason });
     return response.data;
   }
 
@@ -169,10 +193,20 @@ class ApiService {
     return response.data;
   }
 
+  async getAidHistory(): Promise<ApiResponse<any[]>> {
+    const response = await this.axiosInstance.get('/distributions/aid-history');
+    return response.data;
+  }
+
 
   // Audit (read-only)
   async getAuditReports(): Promise<ApiResponse<any>> {
     const response = await this.axiosInstance.get('/audit/reports');
+    return response.data;
+  }
+
+  async getAdminSummary(): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.get('/audit/summary');
     return response.data;
   }
 
@@ -188,6 +222,104 @@ class ApiService {
 
   async getMapAreas(): Promise<ApiResponse<any[]>> {
     const response = await this.axiosInstance.get('/audit/map/areas');
+    return response.data;
+  }
+
+  async getFieldDashboardStats(): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.get('/audit/field/dashboard-stats');
+    return response.data;
+  }
+
+  async getNgoDashboardStats(): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.get('/audit/ngo/dashboard-stats');
+    return response.data;
+  }
+
+  // Questions & Answers (Public)
+  async getQuestions(): Promise<ApiResponse<any[]>> {
+    const response = await this.axiosInstance.get('/questions');
+    return response.data;
+  }
+
+  async getQuestion(id: number): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.get(`/questions/${id}`);
+    return response.data;
+  }
+
+  async createQuestion(questionData: { title: string; content: string; category: string; authorName?: string }): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.post('/questions', questionData);
+    return response.data;
+  }
+
+  async createAnswer(questionId: number, answerData: { content: string; authorName?: string }): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.post(`/questions/${questionId}/answers`, {
+      questionId,
+      ...answerData
+    });
+    return response.data;
+  }
+
+  // Admin: Questions management
+  async getAllQuestions(): Promise<ApiResponse<any[]>> {
+    const response = await this.axiosInstance.get('/questions/admin/all');
+    return response.data;
+  }
+
+  async toggleQuestionVisibility(id: number, isVisible: boolean): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.patch(`/questions/${id}/visibility`, { isVisible });
+    return response.data;
+  }
+
+  async toggleAnswerVisibility(id: number, isVisible: boolean): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.patch(`/questions/answers/${id}/visibility`, { isVisible });
+    return response.data;
+  }
+
+  // Articles (Public)
+  async getPublishedArticles(): Promise<ApiResponse<any[]>> {
+    const response = await this.axiosInstance.get('/articles');
+    return response.data;
+  }
+
+  async getArticle(slug: string): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.get(`/articles/${slug}`);
+    return response.data;
+  }
+
+  // Admin: Articles management
+  async getAllArticles(): Promise<ApiResponse<any[]>> {
+    const response = await this.axiosInstance.get('/articles/admin/all');
+    return response.data;
+  }
+
+  async createArticle(articleData: {
+    title: string;
+    slug: string;
+    summary: string;
+    content: string;
+    category: string;
+    status: string;
+    featured?: boolean;
+  }): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.post('/articles', articleData);
+    return response.data;
+  }
+
+  async updateArticle(id: number, articleData: Partial<{
+    title: string;
+    slug: string;
+    summary: string;
+    content: string;
+    category: string;
+    status: string;
+    featured: boolean;
+  }>): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.put(`/articles/${id}`, articleData);
+    return response.data;
+  }
+
+  async deleteArticle(id: number): Promise<ApiResponse<any>> {
+    const response = await this.axiosInstance.delete(`/articles/${id}`);
     return response.data;
   }
 }

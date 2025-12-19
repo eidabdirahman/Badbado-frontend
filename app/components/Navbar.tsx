@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Heart, Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import BrandLogo from './BrandLogo';
 
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/programs', label: 'Programs' },
   { href: '/q-a', label: 'Q/A' },
-  { href: '/knowledge', label: 'Knowledge' },
+  { href: '/articles', label: 'Articles' },
   { href: '/contact', label: 'Contact' },
 ];
 
@@ -23,29 +24,26 @@ export default function Navbar() {
       animate={{ y: 0 }}
       className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <Heart className="h-8 w-8 text-blue-600" />
-            <span className="text-xl font-bold text-gray-900">Badbado</span>
-          </Link>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
+          {/* LEFT: Logo + Brand */}
+          <BrandLogo size="lg" />
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center space-x-8">
+          {/* CENTER: Navigation Links */}
+          <div className="hidden lg:flex items-center space-x-8 flex-1 justify-center">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-gray-700 hover:text-blue-600 transition-colors duration-200"
+                className="text-gray-700 hover:text-blue-600 transition-colors duration-200 whitespace-nowrap"
               >
                 {item.label}
               </Link>
             ))}
           </div>
 
-          {/* CTA Button */}
-          <div className="hidden md:flex items-center space-x-4">
+          {/* RIGHT: Auth Buttons */}
+          <div className="hidden md:flex items-center space-x-4 flex-shrink-0">
             <Link
               href="/login"
               className="text-gray-700 hover:text-blue-600 transition-colors duration-200"
@@ -63,7 +61,7 @@ export default function Navbar() {
           {/* Mobile menu button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:text-blue-600"
+            className="md:hidden p-2 rounded-md text-gray-700 hover:text-blue-600 ml-4"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -77,7 +75,7 @@ export default function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             className="md:hidden border-t border-gray-200"
           >
-            <div className="px-2 pt-2 pb-3 space-y-1">
+            <div className="px-4 pt-2 pb-3 space-y-1">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
@@ -88,7 +86,7 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <div className="flex flex-col space-y-2 pt-2">
+              <div className="flex flex-col space-y-2 pt-4 border-t border-gray-200">
                 <Link
                   href="/login"
                   className="px-3 py-2 text-gray-700 hover:text-blue-600 transition-colors duration-200"
@@ -98,7 +96,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href="/register"
-                  className="mx-3 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center"
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center"
                   onClick={() => setIsOpen(false)}
                 >
                   Get Help

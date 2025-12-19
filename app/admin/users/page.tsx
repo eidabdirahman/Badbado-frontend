@@ -9,6 +9,7 @@ import { Table } from '../../components/Table';
 import Button from '../../components/Button';
 import Badge from '../../components/Badge';
 import FormInput from '../../components/FormInput';
+import Select from '../../components/Select';
 import { UserPlus, ToggleLeft, ToggleRight, Loader2, AlertTriangle } from 'lucide-react';
 import { apiService } from '../../lib/api';
 import toast from 'react-hot-toast';
@@ -18,6 +19,7 @@ interface User {
   name: string;
   email: string;
   role: string;
+  assignedRegion?: string;
   isActive: boolean;
   createdAt: string;
 }
@@ -26,9 +28,19 @@ const columns = [
   { key: 'name' as const, header: 'Name' },
   { key: 'email' as const, header: 'Email' },
   { key: 'role' as const, header: 'Role' },
+  { key: 'assignedRegion' as const, header: 'Region' },
   { key: 'status' as const, header: 'Status' },
   { key: 'createdAt' as const, header: 'Created' },
   { key: 'actions' as const, header: 'Actions' },
+];
+
+const regions = [
+  { value: 'Maroodi Jeex', label: 'Maroodi Jeex' },
+  { value: 'Togdheer', label: 'Togdheer' },
+  { value: 'Awdal', label: 'Awdal' },
+  { value: 'Sanaag', label: 'Sanaag' },
+  { value: 'Sool', label: 'Sool' },
+  { value: 'Sahil', label: 'Sahil' },
 ];
 
 export default function AdminUsersPage() {
@@ -39,7 +51,7 @@ export default function AdminUsersPage() {
   const [error, setError] = useState<string>('');
   const [showForm, setShowForm] = useState(false);
   const [formRole, setFormRole] = useState<'ngo' | 'field_officer' | 'audit'>('ngo');
-  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', assignedRegion: '' });
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
@@ -74,18 +86,23 @@ export default function AdminUsersPage() {
 
   const handleCreateUser = async () => {
     if (!formData.name || !formData.email || !formData.password) return;
+    if (formRole === 'field_officer' && !formData.assignedRegion) return;
 
     try {
       setCreating(true);
-      const response = await apiService.createUser({
+      const userData: any = {
         name: formData.name,
         email: formData.email,
         password: formData.password,
         role: formRole
-      });
+      };
+      if (formRole === 'field_officer') {
+        userData.assignedRegion = formData.assignedRegion;
+      }
+      const response = await apiService.createUser(userData);
 
       if (response.success) {
-        setFormData({ name: '', email: '', password: '' });
+        setFormData({ name: '', email: '', password: '', assignedRegion: '' });
         setShowForm(false);
         fetchUsers(); // Refresh the list
         toast.success(`${formRole.replace('_', ' ').toUpperCase()} user created successfully`);
@@ -126,6 +143,7 @@ export default function AdminUsersPage() {
 
   const dataWithActions = users.map(user => ({
     ...user,
+    assignedRegion: user.assignedRegion || 'N/A',
     status: user.isActive ? 'Active' : 'Inactive',
     createdAt: new Date(user.createdAt).toLocaleDateString(),
     actions: renderActions(user),
@@ -188,7 +206,7 @@ export default function AdminUsersPage() {
       {showForm && (
         <div className="bg-white rounded-lg shadow-md p-6 mb-6">
           <h3 className="text-lg font-semibold mb-4">Create {formRole.replace('_', ' ').toUpperCase()} User</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div className={`grid grid-cols-1 ${formRole === 'field_officer' ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-4 mb-4`}>
             <FormInput
               label="Name"
               value={formData.name}
@@ -209,6 +227,15 @@ export default function AdminUsersPage() {
               onChange={(e: ChangeEvent<HTMLInputElement>) => setFormData({ ...formData, password: e.target.value })}
               required
             />
+            {formRole === 'field_officer' && (
+              <Select
+                label="Assigned Region"
+                value={formData.assignedRegion}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => setFormData({ ...formData, assignedRegion: e.target.value })}
+                options={regions}
+                required
+              />
+            )}
           </div>
           <div className="flex gap-2">
             <Button variant="primary" onClick={handleCreateUser} disabled={creating}>

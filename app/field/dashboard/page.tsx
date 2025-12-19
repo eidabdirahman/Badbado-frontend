@@ -1,96 +1,149 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../contexts/auth';
 import { PageHeader } from '../../components/PageHeader';
 import StatCard from '../../components/StatCard';
 import { Table } from '../../components/Table';
 import MapComponent from '../../components/MapComponent';
-import { Users, Truck, ClipboardList, AlertTriangle } from 'lucide-react';
+import { Users, Truck, ClipboardList, AlertTriangle, Loader2 } from 'lucide-react';
+import { apiService } from '../../lib/api';
 
-const mockStats = [
-  { title: 'Total Beneficiaries', value: 1250, icon: Users, trend: { value: 12, isPositive: true } },
-  { title: 'Distributions This Month', value: 89, icon: Truck, trend: { value: 8, isPositive: true } },
-  { title: 'Pending Assessments', value: 23, icon: ClipboardList, trend: { value: 5, isPositive: false } },
-  { title: 'Critical Cases', value: 7, icon: AlertTriangle, trend: { value: 2, isPositive: false } },
-];
+interface DashboardStats {
+  totalReports: number;
+  totalPeopleAffected: number;
+  verifiedReports: number;
+}
 
-const mockRecentActivity = [
-  { id: 1, beneficiary: 'Ahmed Hassan', action: 'New Registration', date: '2024-01-15', status: 'Completed' },
-  { id: 2, beneficiary: 'Fatima Ali', action: 'Aid Distribution', date: '2024-01-14', status: 'Completed' },
-  { id: 3, beneficiary: 'Mohamed Omar', action: 'Needs Assessment', date: '2024-01-13', status: 'In Progress' },
-  { id: 4, beneficiary: 'Amina Yusuf', action: 'Medical Aid', date: '2024-01-12', status: 'Completed' },
-  { id: 5, beneficiary: 'Hassan Ibrahim', action: 'Food Distribution', date: '2024-01-11', status: 'Completed' },
-];
+interface RecentReport {
+  id: number;
+  region: string;
+  district?: string;
+  village?: string;
+  households?: number;
+  status: string;
+  createdAt: string;
+  adminComment?: string;
+}
 
 const columns = [
-  { key: 'beneficiary' as const, header: 'Beneficiary' },
-  { key: 'action' as const, header: 'Action' },
-  { key: 'date' as const, header: 'Date' },
+  { key: 'location' as const, header: 'Location' },
+  { key: 'households' as const, header: 'Households' },
   { key: 'status' as const, header: 'Status' },
+  { key: 'createdAt' as const, header: 'Submitted' },
 ];
 
 export default function FieldDashboard() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user, role } = useAuth();
   const router = useRouter();
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentReports, setRecentReports] = useState<RecentReport[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!isAuthenticated) {
       router.push('/login');
+      return;
     }
+    loadDashboardData();
   }, [isAuthenticated, router]);
+
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      // Fetch stats - need to implement this API
+      // For now, calculate from reports
+      const reportsResponse = await apiService.getMyFieldReports();
+      if (reportsResponse.success && reportsResponse.data) {
+        const reports = reportsResponse.data;
+        const totalReports = reports.length;
+        const totalPeopleAffected = reports.reduce((sum, r) => sum + (r.households || 0), 0);
+        const verifiedReports = reports.filter(r => r.status === 'verified').length;
+
+        setStats({
+          totalReports,
+          totalPeopleAffected,
+          verifiedReports
+        });
+
+        // Get recent reports (latest 5)
+        setRecentReports(reports.slice(0, 5));
+      }
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!isAuthenticated) {
     return null;
   }
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  const statsCards = stats ? [
+    { title: 'Total Reports Submitted', value: stats.totalReports.toString(), icon: ClipboardList },
+    { title: 'Total People Affected', value: stats.totalPeopleAffected.toString(), icon: Users },
+    { title: 'Verified Reports', value: stats.verifiedReports.toString(), icon: Truck },
+  ] : [];
+
   return (
     <div>
       <PageHeader
-        title="Field Officer Dashboard"
-        description="Overview of field operations and beneficiary management"
+        title={`Welcome back, ${user?.name || 'Field Officer'}`}
+        description="Overview of your field operations and reports"
       />
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {mockStats.map((stat, index) => (
+        {statsCards.map((stat, index) => (
           <StatCard key={index} {...stat} />
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div className="grid grid-cols-1 lg:grid-cols-1 gap-8 mb-8">
         {/* Aid Status Map */}
         <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Aid Status Map</h2>
-          <MapComponent height="350px" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Aid Status Map - {user?.assignedRegion || 'Your Region'}</h2>
+          <MapComponent height="350px" userRole={role || undefined} assignedRegion={user?.assignedRegion} />
           <p className="text-sm text-gray-600 mt-4 text-center">
-            Real-time aid distribution status across regions
+            Real-time aid distribution status in your assigned region
           </p>
-        </div>
-
-        {/* Performance Metrics */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Performance Metrics</h2>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
-              <span className="text-gray-700">Reports Submitted</span>
-              <span className="font-semibold text-blue-600">12</span>
-            </div>
-            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
-              <span className="text-gray-700">Aid Distributed</span>
-              <span className="font-semibold text-green-600">89</span>
-            </div>
-            <div className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
-              <span className="text-gray-700">Beneficiaries Served</span>
-              <span className="font-semibold text-purple-600">1,250</span>
-            </div>
-          </div>
         </div>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Activity</h2>
-        <Table data={mockRecentActivity} columns={columns} />
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Reports</h2>
+        {recentReports.length === 0 ? (
+          <p className="text-gray-600 text-center py-8">No reports submitted yet</p>
+        ) : (
+          <Table
+            data={recentReports.map(report => ({
+              ...report,
+              location: `${report.region}${report.district ? `, ${report.district}` : ''}${report.village ? `, ${report.village}` : ''}`,
+              households: report.households || 'Not specified',
+              status: (
+                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                  report.status === 'verified' ? 'bg-green-100 text-green-800' :
+                  report.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                  report.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                  'bg-orange-100 text-orange-800'
+                }`}>
+                  {report.status}
+                </span>
+              ),
+              createdAt: new Date(report.createdAt).toLocaleDateString()
+            }))}
+            columns={columns}
+          />
+        )}
       </div>
     </div>
   );

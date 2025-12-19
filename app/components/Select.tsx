@@ -57,16 +57,16 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
           {...props}
         >
           {options ? options.map(option => (
-            <option key={option.value} value={option.value} className="text-gray-900 bg-white dark:text-gray-100 dark:bg-gray-800">
+            <option key={option.value} value={option.value} className="text-gray-900 bg-white">
               {option.label}
             </option>
           )) : children}
         </select>
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p className="text-sm text-red-600">{error}</p>
         )}
         {helperText && !error && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">{helperText}</p>
+          <p className="text-sm text-gray-600">{helperText}</p>
         )}
       </motion.div>
     );

@@ -42,6 +42,220 @@ export const impactStats = [
 ];
 
 // Programs Data
+export const publicMapData = [
+  {
+    region: 'Togdheer',
+    district: 'Eastern Togdheer (Daad affected)',
+    village: 'Various villages',
+    lat: 9.5167,
+    lng: 45.5333,
+    aidStatus: 'PARTIALLY_AIDED',
+    comment: 'Flood affected – partial aid delivered, more support needed for recovery and rebuilding.',
+    lastUpdated: '2024-12-19T00:00:00Z'
+  },
+  {
+    region: 'Awdal',
+    district: 'Bali-gubadle',
+    village: '',
+    lat: 9.9333,
+    lng: 43.1833,
+    aidStatus: 'NEEDS_HELP',
+    comment: 'Severe drought impact – urgent water and food assistance required for pastoralist communities.',
+    lastUpdated: '2024-12-18T00:00:00Z'
+  },
+  {
+    region: 'Awdal',
+    district: 'Saylac',
+    village: '',
+    lat: 11.2833,
+    lng: 43.4833,
+    aidStatus: 'NEEDS_HELP',
+    comment: 'Coastal communities facing water shortage and livelihood stress from prolonged drought.',
+    lastUpdated: '2024-12-17T00:00:00Z'
+  },
+  {
+    region: 'Sahil',
+    district: 'Berbera',
+    village: '',
+    lat: 10.4333,
+    lng: 45.0167,
+    aidStatus: 'NORMAL',
+    comment: 'Situation stable – no immediate humanitarian assistance required.',
+    lastUpdated: '2024-12-16T00:00:00Z'
+  }
+];
+
+export const aidInitiatives = [
+  {
+    id: 1,
+    title: 'Drought Response Program',
+    description: 'Emergency water trucking and food distribution to drought-affected communities across Somaliland.',
+    icon: 'Droplets',
+    status: 'Active'
+  },
+  {
+    id: 2,
+    title: 'Water Infrastructure Support',
+    description: 'Building sustainable water systems and boreholes to provide long-term water security.',
+    icon: 'Waves',
+    status: 'Active'
+  },
+  {
+    id: 3,
+    title: 'Nutrition for Children',
+    description: 'Therapeutic feeding programs and malnutrition prevention initiatives for vulnerable children.',
+    icon: 'Heart',
+    status: 'Active'
+  },
+  {
+    id: 4,
+    title: 'Community Resilience Building',
+    description: 'Training programs and early warning systems to help communities prepare for future crises.',
+    icon: 'Shield',
+    status: 'Active'
+  }
+];
+
+export const knowledgeArticles = [
+  {
+    id: 'drought-impacts-somaliland',
+    slug: 'drought-impacts-somaliland',
+    title: 'Understanding Drought Impacts in Somaliland',
+    excerpt: 'Learn about the cyclical nature of drought in Somaliland and its effects on pastoralist communities.',
+    category: 'Farmers',
+    author: 'Dr. Ahmed Hassan',
+    date: '2024-12-19',
+    readTime: '5 min',
+    icon: Wheat,
+    featured: true,
+    content: 'Detailed article content about drought impacts...'
+  },
+  {
+    id: 'aid-coordination-prevents-duplication',
+    slug: 'aid-coordination-prevents-duplication',
+    title: 'How Aid Coordination Prevents Duplication',
+    excerpt: 'Discover how coordinated aid systems ensure resources reach those who need them most efficiently.',
+    category: 'Health Issues',
+    author: 'Dr. Fatima Ali',
+    date: '2024-12-18',
+    readTime: '4 min',
+    icon: Heart,
+    featured: false,
+    content: 'Article about aid coordination...'
+  },
+  {
+    id: 'community-early-warning-systems',
+    slug: 'community-early-warning-systems',
+    title: 'Community-Based Early Warning Systems',
+    excerpt: 'Exploring traditional knowledge and modern technology in disaster preparedness.',
+    category: 'Livestock',
+    author: 'Dr. Mohamed Abdi',
+    date: '2024-12-17',
+    readTime: '6 min',
+    icon: Beef,
+    featured: false,
+    content: 'Article about early warning systems...'
+  },
+  {
+    id: 'water-scarcity-solutions',
+    slug: 'water-scarcity-solutions',
+    title: 'Water Scarcity and Long-Term Solutions',
+    excerpt: 'Sustainable approaches to addressing water challenges in arid and semi-arid regions.',
+    category: 'Farmers',
+    author: 'Eng. Hassan Omar',
+    date: '2024-12-16',
+    readTime: '5 min',
+    icon: Droplets,
+    featured: false,
+    content: 'Article about water scarcity solutions...'
+  }
+];
+
+export const publicImpactStats = [
+  {
+    title: 'Regions Covered',
+    value: '6',
+    icon: MapPin,
+    description: 'Across Somaliland',
+  },
+  {
+    title: 'Communities Supported',
+    value: '120+',
+    icon: Users,
+    description: 'Active aid locations',
+  },
+  {
+    title: 'People Reached',
+    value: '250,000+',
+    icon: Heart,
+    description: 'Beneficiaries served',
+  },
+  {
+    title: 'Active Aid Partners',
+    value: '15+',
+    icon: Package,
+    description: 'NGOs and organizations',
+  },
+];
+
+export const humanitarianSituationData = [
+  {
+    location: 'Bali-gubadle (Awdal)',
+    situationType: 'Drought',
+    currentStatus: 'NEEDS_HELP',
+    priorityLevel: 'High',
+    description: 'Severe drought impact affecting pastoralist communities'
+  },
+  {
+    location: 'Saylac (Awdal)',
+    situationType: 'Drought',
+    currentStatus: 'NEEDS_HELP',
+    priorityLevel: 'High',
+    description: 'Coastal communities facing water shortage and livelihood stress'
+  },
+  {
+    location: 'Eastern Togdheer (Daad affected)',
+    situationType: 'Flood',
+    currentStatus: 'PARTIALLY_AIDED',
+    priorityLevel: 'Medium',
+    description: 'Flood affected areas with partial aid delivered'
+  },
+  {
+    location: 'Berbera (Sahil)',
+    situationType: 'Stable',
+    currentStatus: 'NORMAL',
+    priorityLevel: 'Low',
+    description: 'Situation stable, no immediate humanitarian assistance required'
+  }
+];
+
+export const humanitarianSummaryStats = [
+  {
+    title: 'Regions Needing Urgent Aid',
+    value: '2',
+    icon: Heart,
+    description: 'High priority drought areas',
+  },
+  {
+    title: 'Flood-Affected Areas',
+    value: '1',
+    icon: Droplets,
+    description: 'Daad recovery ongoing',
+  },
+  {
+    title: 'Stable Regions',
+    value: '1',
+    icon: Shield,
+    description: 'No immediate aid needed',
+  },
+  {
+    title: 'Areas with Partial Aid',
+    value: '1',
+    icon: Package,
+    description: 'Recovery support continuing',
+  },
+];
+
 export const programs = [
   {
     id: 'food-security',
@@ -124,88 +338,6 @@ export const faqs = [
   {
     question: 'What regions do you currently serve?',
     answer: 'We currently serve 8 regions across Somalia, focusing on areas with the highest humanitarian needs. Our mobile teams extend services to remote communities.',
-  },
-];
-
-// Knowledge Articles
-export const knowledgeArticles = [
-  {
-    id: 'sustainable-farming-practices',
-    slug: 'sustainable-farming-practices',
-    title: 'Sustainable Farming Practices for Somali Farmers',
-    excerpt: 'Learn about drought-resistant crops, water conservation techniques, and modern farming methods adapted to Somali climate conditions.',
-    category: 'Farmers',
-    author: 'Dr. Ahmed Hassan',
-    date: '2024-01-15',
-    readTime: '5 min',
-    icon: Wheat,
-    featured: true,
-    content: 'Detailed article content about sustainable farming...',
-  },
-  {
-    id: 'livestock-health-management',
-    slug: 'livestock-health-management',
-    title: 'Livestock Health Management in Arid Regions',
-    excerpt: 'Essential guide to preventing common livestock diseases and maintaining herd health in challenging environmental conditions.',
-    category: 'Livestock',
-    author: 'Dr. Fatima Ali',
-    date: '2024-01-10',
-    readTime: '7 min',
-    icon: Beef,
-    featured: false,
-    content: 'Comprehensive guide on livestock health...',
-  },
-  {
-    id: 'malaria-prevention-strategies',
-    slug: 'malaria-prevention-strategies',
-    title: 'Malaria Prevention Strategies in Rural Communities',
-    excerpt: 'Effective methods for malaria prevention including bed nets distribution, environmental management, and community education.',
-    category: 'Health Issues',
-    author: 'Dr. Mohamed Abdi',
-    date: '2024-01-08',
-    readTime: '6 min',
-    icon: Stethoscope,
-    featured: false,
-    content: 'Malaria prevention strategies content...',
-  },
-  {
-    id: 'water-conservation-techniques',
-    slug: 'water-conservation-techniques',
-    title: 'Water Conservation Techniques for Drylands',
-    excerpt: 'Practical water harvesting and conservation methods suitable for Somali communities facing water scarcity.',
-    category: 'Farmers',
-    author: 'Eng. Hassan Omar',
-    date: '2024-01-05',
-    readTime: '4 min',
-    icon: Droplets,
-    featured: false,
-    content: 'Water conservation techniques content...',
-  },
-  {
-    id: 'community-based-healthcare',
-    slug: 'community-based-healthcare',
-    title: 'Building Community-Based Healthcare Systems',
-    excerpt: 'How communities can establish and maintain local healthcare initiatives with limited resources.',
-    category: 'Health Issues',
-    author: 'Dr. Amina Yusuf',
-    date: '2024-01-03',
-    readTime: '8 min',
-    icon: Heart,
-    featured: false,
-    content: 'Community healthcare systems content...',
-  },
-  {
-    id: 'resilient-livestock-breeding',
-    slug: 'resilient-livestock-breeding',
-    title: 'Resilient Livestock Breeding Programs',
-    excerpt: 'Developing drought-resistant and disease-tolerant livestock breeds for sustainable pastoral livelihoods.',
-    category: 'Livestock',
-    author: 'Dr. Ibrahim Ahmed',
-    date: '2024-01-01',
-    readTime: '6 min',
-    icon: Beef,
-    featured: false,
-    content: 'Livestock breeding programs content...',
   },
 ];
 

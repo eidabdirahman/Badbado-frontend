@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { knowledgeArticles } from '../../../lib/data';
-import { ArrowLeft, Calendar, User, Clock, Share2 } from 'lucide-react';
+import { apiService } from '../../../lib/api';
+import { ArrowLeft, Calendar, User, Clock, Share2, BookOpen } from 'lucide-react';
 import Badge from '../../../components/Badge';
 
 interface PageProps {
@@ -12,7 +13,38 @@ interface PageProps {
 
 export default async function KnowledgeArticlePage({ params }: PageProps) {
   const { slug } = await params;
-  const article = knowledgeArticles.find((a) => a.slug === slug);
+
+  // First check static articles
+  let article = knowledgeArticles.find((a) => a.slug === slug);
+
+  // If not found in static articles, try database articles
+  if (!article) {
+    try {
+      const response = await apiService.getArticle(slug);
+      if (response.success && response.data) {
+        const dbArticle = response.data;
+        article = {
+          id: `db-${dbArticle.id}`,
+          slug: dbArticle.slug,
+          title: dbArticle.title,
+          excerpt: dbArticle.summary,
+          category: dbArticle.category.replace('_', ' '),
+          author: dbArticle.author.name,
+          date: new Date(dbArticle.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          }),
+          readTime: '5 min',
+          icon: BookOpen,
+          featured: dbArticle.featured,
+          content: dbArticle.content
+        };
+      }
+    } catch (error) {
+      // Database article not found, continue to notFound
+    }
+  }
 
   if (!article) {
     notFound();
@@ -28,7 +60,7 @@ export default async function KnowledgeArticlePage({ params }: PageProps) {
             className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Knowledge Base
+            Back to Articles
           </Link>
 
           <div className="flex items-center space-x-4 mb-4">

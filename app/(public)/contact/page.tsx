@@ -34,17 +34,17 @@ export default function ContactPage() {
     {
       icon: MapPin,
       title: 'Address',
-      details: ['Badbado Aid Management', 'Mogadishu, Somalia'],
+      details: ['Badbado Aid Management', 'Hargeisa, somaliland'],
     },
     {
       icon: Phone,
       title: 'Phone',
-      details: ['+252 61 123 4567', '+252 61 765 4321'],
+      details: ['+252 63 4123467', '+252 63 7654321'],
     },
     {
       icon: Mail,
       title: 'Email',
-      details: ['info@badbado.org', 'support@badbado.org'],
+      details: ['badbado.org', 'support@badbado.org'],
     },
     {
       icon: Clock,

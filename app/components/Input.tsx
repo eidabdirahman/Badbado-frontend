@@ -59,10 +59,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+          <p className="text-sm text-red-600">{error}</p>
         )}
         {helperText && !error && (
-          <p className="text-sm text-gray-600 dark:text-gray-400">{helperText}</p>
+          <p className="text-sm text-gray-600">{helperText}</p>
         )}
       </motion.div>
     );

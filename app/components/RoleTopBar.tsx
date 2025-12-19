@@ -11,10 +11,10 @@ export default function RoleTopBar() {
   if (!isAuthenticated || !role) return null;
 
   const roleLabels = {
-    FIELD: 'Field Officer',
-    ADMIN: 'Administrator',
-    NGO: 'NGO / Donor',
-    AUDITOR: 'Auditor',
+    admin: 'Administrator',
+    ngo: 'NGO / Donor',
+    field_officer: 'Field Officer',
+    audit: 'Auditor',
   };
 
   return (
@@ -26,12 +26,12 @@ export default function RoleTopBar() {
             <p className="text-sm text-gray-600">Welcome back</p>
             <p className="font-medium text-gray-900">User</p>
           </div>
-          <Badge variant="secondary" className="ml-4">
+          <Badge variant="secondary">
             {roleLabels[role]}
           </Badge>
         </div>
         <div className="flex items-center space-x-4">
-          {role === 'FIELD' && <OfflineStatus />}
+          {role === 'field_officer' && <OfflineStatus />}
           <button
             onClick={logout}
             className="inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 px-3 py-1.5 text-sm border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center space-x-2"

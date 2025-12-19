@@ -11,6 +11,7 @@ interface User {
   email: string;
   name: string;
   role: Role;
+  assignedRegion?: string;
   isActive: boolean;
 }
 
