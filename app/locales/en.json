@@ -3,6 +3,10 @@
     "home": "Home",
     "about": "About",
     "dashboard": "Dashboard",
+    "programs": "Programs",
+    "qa": "Q/A",
+    "articles": "Articles",
+    "contact": "Contact",
     "login": "Login",
     "register": "Register"
   },

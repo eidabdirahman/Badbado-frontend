@@ -4,19 +4,21 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Heart, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import BrandLogo from "./BrandLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/programs", label: "Programs" },
-  { href: "/q-a", label: "Q/A" },
-  { href: "/articles", label: "Articles" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", key: "home" },
+  { href: "/dashboard", key: "dashboard" },
+  { href: "/programs", key: "programs" },
+  { href: "/q-a", key: "qa" },
+  { href: "/articles", key: "articles" },
+  { href: "/contact", key: "contact" },
 ];
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -38,7 +40,7 @@ export default function Navbar() {
                 href={item.href}
                 className="text-gray-700 hover:text-blue-600 transition-colors duration-200 whitespace-nowrap"
               >
-                {item.label}
+                {t(`nav.${item.key}`)}
               </Link>
             ))}
           </div>
@@ -50,13 +52,13 @@ export default function Navbar() {
               href="/login"
               className="text-gray-700 hover:text-blue-600 transition-colors duration-200"
             >
-              Login
+              {t("nav.login")}
             </Link>
             <Link
               href="/register"
               className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200"
             >
-              Get Help
+              {t("nav.register")}
             </Link>
           </div>
 
@@ -85,7 +87,7 @@ export default function Navbar() {
                   className="block px-3 py-2 text-gray-700 hover:text-blue-600 transition-colors duration-200"
                   onClick={() => setIsOpen(false)}
                 >
-                  {item.label}
+                  {t(`nav.${item.key}`)}
                 </Link>
               ))}
               <div className="flex flex-col space-y-2 pt-4 border-t border-gray-200">
@@ -94,14 +96,14 @@ export default function Navbar() {
                   className="px-3 py-2 text-gray-700 hover:text-blue-600 transition-colors duration-200"
                   onClick={() => setIsOpen(false)}
                 >
-                  Login
+                  {t("nav.login")}
                 </Link>
                 <Link
                   href="/register"
                   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 text-center"
                   onClick={() => setIsOpen(false)}
                 >
-                  Get Help
+                  {t("nav.register")}
                 </Link>
               </div>
             </div>
