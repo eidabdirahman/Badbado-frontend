@@ -32,6 +32,23 @@
     "suppliesDelivered": "Sahayda caafimaadka oo la geeyay rugta caafimaadka miyiga",
     "relief": "Gargaar degdeg ah"
   },
+  "home": {
+    "aidSituationTitle": "Xaaladda Gargaarka Hadda ee Somaliland",
+    "aidSituationSubtitle": "Dib u eegis waqtiga dhabta ah ee baahiyaha bini'aadantinimo iyo qaybinta gargaarka gobollada",
+    "statusLegend": "Halbeegga Xaaladda Bini'aadantinimo",
+    "needsHelp": "U Baahan Caawimaad",
+    "partiallyAided": "Qayb ahaan La Caawiyay",
+    "aidInProgress": "Gargaarka Socda",
+    "normal": "Caadi",
+    "demoData": "Xogta bandhigga ee wacyigelinta xaaladda bini'aadantinimo",
+    "initiativesTitle": "Caawinta Dadka",
+    "initiativesSubtitle": "Hindisayaasheenna bini'aadantinimo ee socda ee taageeraya bulshooyinka Somaliland",
+    "impactTitle": "Saameyntayada",
+    "impactSubtitle": "Xog muunad ah oo loogu talagalay bandhig - Qiyaasaha dhabta ah ayaa la soo bandhigi doonaa marka nidaamku si buuxda u shaqeeyo",
+    "sampleData": "Xog muunad ah oo loogu talagalay bandhig",
+    "articlesTitle": "Maqaallada",
+    "articlesSubtitle": "Khayraad waxbarasho oo ku saabsan gargaarka bini'aadantinimo, u adkeysiga abaarta, iyo horumarinta bulshada"
+  },
   "common": {
     "loading": "Soo dejinaya...",
     "error": "Khalad",

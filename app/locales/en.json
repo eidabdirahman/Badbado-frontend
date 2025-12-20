@@ -32,6 +32,23 @@
     "suppliesDelivered": "Medical supplies delivered to rural clinic",
     "relief": "Emergency relief"
   },
+  "home": {
+    "aidSituationTitle": "Current Aid Situation in Somaliland",
+    "aidSituationSubtitle": "Real-time overview of humanitarian needs and aid distribution across regions",
+    "statusLegend": "Humanitarian Status Legend",
+    "needsHelp": "Needs Help",
+    "partiallyAided": "Partially Aided",
+    "aidInProgress": "Aid In Progress",
+    "normal": "Normal",
+    "demoData": "Demonstration data for humanitarian situation awareness",
+    "initiativesTitle": "Caawinta Dadka",
+    "initiativesSubtitle": "Our ongoing humanitarian initiatives supporting communities in Somaliland",
+    "impactTitle": "Our Impact",
+    "impactSubtitle": "Sample data for demonstration - Real metrics will be displayed once the system is fully operational",
+    "sampleData": "Sample data for demonstration",
+    "articlesTitle": "Articles",
+    "articlesSubtitle": "Educational resources about humanitarian aid, drought resilience, and community development"
+  },
   "common": {
     "loading": "Loading...",
     "error": "Error",
