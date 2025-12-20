@@ -1,14 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import StatCard from "../../components/StatCard";
 import SectionHeader from "../../components/SectionHeader";
-import MapComponent from "../../components/MapComponent";
 import BarChartComponent from "../../components/BarChartComponent";
 import { impactStats } from "../../lib/data";
 import { monthlyAidData } from "../../lib/mockData";
 import { MapPin, Activity, Users, Package } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+const MapComponent = dynamic(() => import("../../components/MapComponent"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-96 bg-gray-100 rounded-lg flex items-center justify-center">
+      Loading map...
+    </div>
+  ),
+});
 
 export default function Dashboard() {
   const dashboardStats = [
