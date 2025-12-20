@@ -1,18 +1,19 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Heart, Menu, X } from 'lucide-react';
-import { useState } from 'react';
-import BrandLogo from './BrandLogo';
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Heart, Menu, X } from "lucide-react";
+import { useState } from "react";
+import BrandLogo from "./BrandLogo";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const navItems = [
-  { href: '/', label: 'Home' },
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/programs', label: 'Programs' },
-  { href: '/q-a', label: 'Q/A' },
-  { href: '/articles', label: 'Articles' },
-  { href: '/contact', label: 'Contact' },
+  { href: "/", label: "Home" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/programs", label: "Programs" },
+  { href: "/q-a", label: "Q/A" },
+  { href: "/articles", label: "Articles" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export default function Navbar() {
@@ -42,8 +43,9 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* RIGHT: Auth Buttons */}
+          {/* RIGHT: Language Switcher + Auth Buttons */}
           <div className="hidden md:flex items-center space-x-4 flex-shrink-0">
+            <LanguageSwitcher />
             <Link
               href="/login"
               className="text-gray-700 hover:text-blue-600 transition-colors duration-200"
@@ -71,7 +73,7 @@ export default function Navbar() {
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
+            animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             className="md:hidden border-t border-gray-200"
           >

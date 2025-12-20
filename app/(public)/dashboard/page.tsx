@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslation } from "react-i18next";
 import StatCard from "../../components/StatCard";
 import SectionHeader from "../../components/SectionHeader";
 import BarChartComponent from "../../components/BarChartComponent";
@@ -18,19 +19,20 @@ const MapComponent = dynamic(() => import("../../components/MapComponent"), {
 });
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const dashboardStats = [
     ...impactStats,
     {
-      title: "Active Distributions",
+      title: t("dashboard.activeDistributions"),
       value: "24",
       icon: Package,
-      description: "Ongoing this month",
+      description: t("dashboard.ongoing"),
     },
     {
-      title: "Coverage Areas",
+      title: t("dashboard.coverageAreas"),
       value: "156",
       icon: MapPin,
-      description: "Villages reached",
+      description: t("dashboard.villages"),
     },
   ];
 
@@ -38,8 +40,8 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          title="Public Dashboard"
-          subtitle="Real-time overview of our humanitarian impact"
+          title={t("dashboard.title")}
+          subtitle={t("dashboard.subtitle")}
         />
 
         {/* Stats Grid */}

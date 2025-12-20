@@ -1,0 +1,36 @@
+{
+  "nav": {
+    "home": "Guriga",
+    "about": "Ku saabsan",
+    "dashboard": "Dashboard-ka",
+    "login": "Gal",
+    "register": "Diiwaangeli"
+  },
+  "dashboard": {
+    "title": "Dashboard-ka Dadweynaha",
+    "subtitle": "Dib u eegis waqtiga dhabta ah ee saameynta bini'aadantinimo",
+    "activeDistributions": "Qaybinta Firfircoon",
+    "ongoing": "Socota bishan",
+    "coverageAreas": "Meelaha Daboolka",
+    "villages": "Tuulooyin la gaaray",
+    "monthlyAid": "Qaybinta Gargaarka Bille",
+    "beneficiaries": "Ka faa'iideystayaasha barnaamijka nooca",
+    "impactTrends": "Isbeddellada Saameynta",
+    "growth": "Kobaca sanad-ka-sanad ee gargaarka",
+    "aidCoverage": "Khariidadda Daboolka Gargaarka",
+    "mapDescription": "Khariidadda isdhexgalka ah ee muujinaysa qaybinta gargaarka gobollada Somaliland",
+    "recentActivity": "Hawlgallada Dhawaan",
+    "foodDistributed": "Qaybinta cuntada oo lagu dhammeeyay Muqdisho",
+    "hoursAgo": "saacadood ka hor",
+    "beneficiaries": "ka faa'iideystayaal",
+    "registered": "Ka faa'iideystayaal cusub oo diiwaangashan",
+    "families": "qoysas",
+    "suppliesDelivered": "Sahayda caafimaadka oo la geeyay rugta caafimaadka miyiga",
+    "relief": "Gargaar degdeg ah"
+  },
+  "common": {
+    "loading": "Soo dejinaya...",
+    "error": "Khalad",
+    "success": "Guul"
+  }
+}

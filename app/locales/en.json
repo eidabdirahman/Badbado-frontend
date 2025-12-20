@@ -1,0 +1,36 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "dashboard": "Dashboard",
+    "login": "Login",
+    "register": "Register"
+  },
+  "dashboard": {
+    "title": "Public Dashboard",
+    "subtitle": "Real-time overview of our humanitarian impact",
+    "activeDistributions": "Active Distributions",
+    "ongoing": "Ongoing this month",
+    "coverageAreas": "Coverage Areas",
+    "villages": "Villages reached",
+    "monthlyAid": "Monthly Aid Distribution",
+    "beneficiaries": "Beneficiaries served by program type",
+    "impactTrends": "Impact Trends",
+    "growth": "Year-over-year growth in aid delivery",
+    "aidCoverage": "Aid Coverage Map",
+    "mapDescription": "Interactive coverage map showing aid distribution across Somaliland regions",
+    "recentActivity": "Recent Activity",
+    "foodDistributed": "Food distribution completed in Mogadishu",
+    "hoursAgo": "hours ago",
+    "beneficiaries": "beneficiaries",
+    "registered": "New beneficiaries registered",
+    "families": "families",
+    "suppliesDelivered": "Medical supplies delivered to rural clinic",
+    "relief": "Emergency relief"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  }
+}
