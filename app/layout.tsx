@@ -6,7 +6,7 @@ import "./globals.css";
 import "./polyfills";
 import { AuthProvider } from "./contexts/auth";
 import { Toaster } from "react-hot-toast";
-import "../lib/i18n";
+import "./lib/i18n";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,11 +17,6 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-export const metadata: Metadata = {
-  title: "Badbado Aid Management System",
-  description: "Comprehensive aid management platform",
-};
 
 export default function RootLayout({
   children,
