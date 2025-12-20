@@ -1,27 +1,27 @@
-'use client';
+"use client";
 
-import StatCard from '../../components/StatCard';
-import SectionHeader from '../../components/SectionHeader';
-import MapComponent from '../../components/MapComponent';
-import BarChartComponent from '../../components/BarChartComponent';
-import { impactStats } from '../../lib/data';
-import { monthlyAidData } from '../../lib/mockData';
-import { MapPin, Activity, Users, Package } from 'lucide-react';
+import StatCard from "../../components/StatCard";
+import SectionHeader from "../../components/SectionHeader";
+import MapComponent from "../../components/MapComponent";
+import BarChartComponent from "../../components/BarChartComponent";
+import { impactStats } from "../../lib/data";
+import { monthlyAidData } from "../../lib/mockData";
+import { MapPin, Activity, Users, Package } from "lucide-react";
 
 export default function Dashboard() {
   const dashboardStats = [
     ...impactStats,
     {
-      title: 'Active Distributions',
-      value: '24',
+      title: "Active Distributions",
+      value: "24",
       icon: Package,
-      description: 'Ongoing this month',
+      description: "Ongoing this month",
     },
     {
-      title: 'Coverage Areas',
-      value: '156',
+      title: "Coverage Areas",
+      value: "156",
       icon: MapPin,
-      description: 'Villages reached',
+      description: "Villages reached",
     },
   ];
 
@@ -70,36 +70,53 @@ export default function Dashboard() {
 
         {/* Aid Coverage Map */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-12">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">Aid Coverage Map</h3>
-          <MapComponent height="400px" interactive={false} />
+          <h3 className="text-xl font-bold text-gray-900 mb-4">
+            Aid Coverage Map
+          </h3>
+          <MapComponent height="400px" />
           <p className="text-sm text-gray-600 mt-4 text-center">
-            Interactive coverage map showing aid distribution across Somaliland regions
+            Interactive coverage map showing aid distribution across Somaliland
+            regions
           </p>
         </div>
 
         {/* Recent Activity */}
         <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-xl font-bold text-gray-900 mb-4">Recent Activity</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-4">
+            Recent Activity
+          </h3>
           <div className="space-y-4">
             <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
               <Activity className="h-8 w-8 text-blue-600" />
               <div>
-                <p className="font-medium text-gray-900">Food distribution completed in Mogadishu</p>
-                <p className="text-sm text-gray-500">2 hours ago • 500 beneficiaries</p>
+                <p className="font-medium text-gray-900">
+                  Food distribution completed in Mogadishu
+                </p>
+                <p className="text-sm text-gray-500">
+                  2 hours ago • 500 beneficiaries
+                </p>
               </div>
             </div>
             <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
               <Users className="h-8 w-8 text-green-600" />
               <div>
-                <p className="font-medium text-gray-900">New beneficiaries registered</p>
-                <p className="text-sm text-gray-500">4 hours ago • 150 families</p>
+                <p className="font-medium text-gray-900">
+                  New beneficiaries registered
+                </p>
+                <p className="text-sm text-gray-500">
+                  4 hours ago • 150 families
+                </p>
               </div>
             </div>
             <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
               <Package className="h-8 w-8 text-purple-600" />
               <div>
-                <p className="font-medium text-gray-900">Medical supplies delivered to rural clinic</p>
-                <p className="text-sm text-gray-500">6 hours ago • Emergency relief</p>
+                <p className="font-medium text-gray-900">
+                  Medical supplies delivered to rural clinic
+                </p>
+                <p className="text-sm text-gray-500">
+                  6 hours ago • Emergency relief
+                </p>
               </div>
             </div>
           </div>
