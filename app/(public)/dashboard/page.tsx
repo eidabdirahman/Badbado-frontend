@@ -8,6 +8,8 @@ import { impactStats } from "../../lib/data";
 import { monthlyAidData } from "../../lib/mockData";
 import { MapPin, Activity, Users, Package } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default function Dashboard() {
   const dashboardStats = [
     ...impactStats,
